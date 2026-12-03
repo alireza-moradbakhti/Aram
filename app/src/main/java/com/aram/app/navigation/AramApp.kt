@@ -204,6 +204,7 @@ private fun MainScaffold(
                         displayName = profile.displayName,
                         onSeeAll = { navigateTo(MainTab.Activity) },
                         onExplainSafeToSpend = {},
+                        onAddTransaction = { navController.navigate(ADD_TRANSACTION_ROUTE) },
                     )
                 }
                 composable(MainTab.Activity.route) {

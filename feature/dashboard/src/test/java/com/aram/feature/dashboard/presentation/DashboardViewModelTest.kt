@@ -8,6 +8,7 @@ import com.aram.core.domain.transaction.TransferDraft
 import com.aram.core.model.Account
 import com.aram.core.model.AccountType
 import com.aram.core.model.Category
+import com.aram.core.model.CategoryKind
 import com.aram.core.model.Outcome
 import com.aram.core.model.Transaction
 import com.aram.core.model.TransactionType
@@ -143,21 +144,85 @@ class DashboardViewModelTest {
         assertEquals(1_000L, viewModel.uiState.value.spent?.amountMinor)
     }
 
+    @Test
+    fun `recent rows map title, meta, icon and signed amount`() = runTest(dispatcher) {
+        repository.rows.value = listOf(
+            transaction(
+                "e1", TransactionType.EXPENSE, 180_000, nov(15),
+                note = "Lunch", categoryId = "food",
+            ),
+            transaction(
+                "t1", TransactionType.TRANSFER, 500_000, nov(15),
+                note = null,
+            ),
+            transaction(
+                "i1", TransactionType.INCOME, 85_000_000, nov(14),
+                note = null, categoryId = "salary",
+            ),
+        )
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        val recent = viewModel.uiState.value.recent
+        assertEquals(listOf("e1", "t1", "i1"), recent.map { it.id })
+
+        val lunch = recent[0]
+        assertEquals("Lunch", lunch.title)
+        assertEquals("Food & Drinks · 00:00", lunch.meta)
+        assertEquals("food", lunch.categoryIconKey)
+        assertEquals(-180_000L, lunch.amountMinor)
+        assertFalse(lunch.incoming)
+
+        val transfer = recent[1]
+        assertEquals("Transfer", transfer.title)
+        assertEquals("00:00 · Cash", transfer.meta)
+        assertEquals(-500_000L, transfer.amountMinor)
+
+        val salary = recent[2]
+        assertEquals("Salary", salary.title)
+        assertEquals("Nov 14", salary.meta)
+        assertEquals(85_000_000L, salary.amountMinor)
+        assertTrue(salary.incoming)
+    }
+
+    @Test
+    fun `recent rows follow their own currency fraction digits`() = runTest(dispatcher) {
+        repository.rows.value = listOf(
+            transaction("usd", TransactionType.EXPENSE, 1_850, nov(15), currency = "USD"),
+            transaction("irr", TransactionType.EXPENSE, 500_000, nov(15)),
+        )
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        assertEquals(2, viewModel.uiState.value.recent[0].fractionDigits)
+        assertEquals(0, viewModel.uiState.value.recent[1].fractionDigits)
+    }
+
+    @Test
+    fun `requests only the five-row recent slice`() = runTest(dispatcher) {
+        viewModel()
+        advanceUntilIdle()
+
+        assertEquals(5, repository.lastRecentLimit)
+    }
+
     private fun transaction(
         id: String,
         type: TransactionType,
         amountMinor: Long,
         occurredAt: Long,
         currency: String = "IRR",
+        note: String? = null,
+        categoryId: String? = null,
     ) = Transaction(
         id = id,
         accountId = "cash",
-        categoryId = null,
+        categoryId = categoryId,
         type = type,
         amountMinor = amountMinor,
         currencyCode = currency,
         occurredAt = occurredAt,
-        note = null,
+        note = note,
         transferGroupId = if (type == TransactionType.TRANSFER) "group-$id" else null,
         recurringRuleId = null,
     )
@@ -166,6 +231,7 @@ class DashboardViewModelTest {
 
         val rows = MutableStateFlow<List<Transaction>>(emptyList())
         var failure: Throwable? = null
+        var lastRecentLimit: Int? = null
 
         override fun observeTransactions(
             fromInclusive: Long,
@@ -175,8 +241,10 @@ class DashboardViewModelTest {
             list.filter { it.occurredAt in fromInclusive until toExclusive }
         }
 
-        override fun observeRecent(limit: Int): Flow<List<Transaction>> =
-            rows.map { it.sortedByDescending(Transaction::occurredAt).take(limit) }
+        override fun observeRecent(limit: Int): Flow<List<Transaction>> {
+            lastRecentLimit = limit
+            return rows.map { it.sortedByDescending(Transaction::occurredAt).take(limit) }
+        }
 
         override fun observeTransaction(id: String): Flow<Transaction?> =
             rows.map { list -> list.firstOrNull { it.id == id } }
@@ -214,7 +282,28 @@ class DashboardViewModelTest {
                 ),
             ),
         )
-        private val categories = MutableStateFlow<List<Category>>(emptyList())
+        private val categories = MutableStateFlow(
+            listOf(
+                Category(
+                    id = "food",
+                    name = "Food & Drinks",
+                    kind = CategoryKind.EXPENSE,
+                    parentId = null,
+                    colorArgb = 0,
+                    iconKey = "food",
+                    archived = false,
+                ),
+                Category(
+                    id = "salary",
+                    name = "Salary",
+                    kind = CategoryKind.INCOME,
+                    parentId = null,
+                    colorArgb = 0,
+                    iconKey = "salary",
+                    archived = false,
+                ),
+            ),
+        )
 
         override fun observeAccounts(): Flow<List<Account>> = accounts
 
