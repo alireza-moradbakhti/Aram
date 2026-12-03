@@ -4,22 +4,32 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aram.core.domain.repository.LedgerDirectory
 import com.aram.core.domain.repository.TransactionRepository
+import com.aram.core.domain.safetospend.SafeToSpend
+import com.aram.core.domain.safetospend.SafeToSpendCalculator
 import com.aram.core.model.Account
 import com.aram.core.model.Category
 import com.aram.core.model.Transaction
 import com.aram.core.model.TransactionType
 import com.aram.core.money.CurrencyCode
+import com.aram.core.money.Money
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import javax.inject.Inject
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class RecentTransactionUi(
@@ -35,9 +45,18 @@ data class RecentTransactionUi(
 
 data class DashboardUiState(
     val isLoading: Boolean = true,
+    val hasError: Boolean = false,
+    val month: YearMonth? = null,
+    val safeToSpend: SafeToSpend? = null,
+    val spent: Money? = null,
+    val saved: Money? = null,
+    val previousSpent: Money? = null,
+    val previousSaved: Money? = null,
+    val isEmpty: Boolean = false,
     val recent: List<RecentTransactionUi> = emptyList(),
 )
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
     private val repository: TransactionRepository,
@@ -48,24 +67,87 @@ class DashboardViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(DashboardUiState())
     val uiState: StateFlow<DashboardUiState> = _uiState.asStateFlow()
 
+    private val reload = MutableStateFlow(0)
+    private val calculator = SafeToSpendCalculator(clock)
+
     init {
-        // Only the recent slice is observed here; the full ledger belongs to
-        // the Activity tab (AR-018 acceptance: no duplicate full-list loading).
         viewModelScope.launch {
-            combine(
-                repository.observeRecent(RECENT_LIMIT),
-                directory.observeCategories(),
-                directory.observeAccounts(),
-            ) { rows, categories, accounts ->
-                val categoriesById = categories.associateBy(Category::id)
-                val accountsById = accounts.associateBy(Account::id)
-                val today = LocalDate.now(clock)
-                DashboardUiState(
-                    isLoading = false,
-                    recent = rows.map { it.toRecent(categoriesById, accountsById, today) },
-                )
-            }.collect { _uiState.value = it }
+            reload.flatMapLatest { load() }.collect { state -> _uiState.value = state }
         }
+    }
+
+    fun retry() {
+        _uiState.update { it.copy(isLoading = true, hasError = false) }
+        reload.value += 1
+    }
+
+    private fun load(): Flow<DashboardUiState> {
+        val today = LocalDate.now(clock)
+        val month = YearMonth.from(today)
+        val zone = clock.zone
+        fun startOf(month: YearMonth) = month.atDay(1).atStartOfDay(zone).toInstant().toEpochMilli()
+
+        // The recent slice is its own bounded query: the dashboard never loads
+        // the full ledger, that belongs to the Activity tab (AR-018).
+        return combine(
+            repository.observeTransactions(startOf(month), startOf(month.plusMonths(1))),
+            repository.observeTransactions(startOf(month.minusMonths(1)), startOf(month)),
+            repository.observeRecent(RECENT_LIMIT),
+            directory.observeCategories(),
+            directory.observeAccounts(),
+        ) { rows, previousRows, recentRows, categories, accounts ->
+            buildState(
+                month = month,
+                today = today,
+                rows = rows,
+                previousRows = previousRows,
+                recentRows = recentRows,
+                categories = categories,
+                accounts = accounts,
+            )
+        }
+            .onStart { emit(DashboardUiState(isLoading = true, month = month)) }
+            .catch { emit(DashboardUiState(isLoading = false, hasError = true, month = month)) }
+    }
+
+    private fun buildState(
+        month: YearMonth,
+        today: LocalDate,
+        rows: List<Transaction>,
+        previousRows: List<Transaction>,
+        recentRows: List<Transaction>,
+        categories: List<Category>,
+        accounts: List<Account>,
+    ): DashboardUiState {
+        val currency = displayCurrency(rows + previousRows, accounts)
+        val current = rows.inCurrency(currency)
+        val previous = previousRows.inCurrency(currency)
+
+        val income = current.incomeTotal(currency)
+        val spent = current.expenseTotal(currency)
+        val previousIncome = previous.incomeTotal(currency)
+        val previousSpent = previous.expenseTotal(currency)
+
+        val categoriesById = categories.associateBy(Category::id)
+        val accountsById = accounts.associateBy(Account::id)
+
+        return DashboardUiState(
+            isLoading = false,
+            month = month,
+            safeToSpend = calculator.calculate(
+                month = month,
+                income = income,
+                spent = spent,
+                plannedBudgets = Money.zero(currency),
+                upcomingBills = Money.zero(currency),
+            ),
+            spent = spent,
+            saved = income - spent,
+            previousSpent = previousSpent.takeIf { it.amountMinor > 0 },
+            previousSaved = (previousIncome - previousSpent).takeIf { previous.isNotEmpty() },
+            isEmpty = current.isEmpty(),
+            recent = recentRows.map { it.toRecent(categoriesById, accountsById, today) },
+        )
     }
 
     private fun Transaction.toRecent(
@@ -95,10 +177,7 @@ class DashboardViewModel @Inject constructor(
             meta = meta,
             categoryIconKey = category?.iconKey,
             amountMinor = if (incoming) amountMinor else -amountMinor,
-            fractionDigits = CurrencyCode.entries
-                .firstOrNull { it.isoCode.equals(currencyCode, ignoreCase = true) }
-                ?.fractionDigits
-                ?: 0,
+            fractionDigits = isoCurrency()?.fractionDigits ?: 0,
             incoming = incoming,
         )
     }
@@ -107,6 +186,34 @@ class DashboardViewModel @Inject constructor(
         TransactionType.INCOME -> "Income"
         TransactionType.EXPENSE -> "Expense"
         TransactionType.TRANSFER -> "Transfer"
+    }
+
+    private fun List<Transaction>.inCurrency(currency: CurrencyCode) =
+        filter { it.isoCurrency() == currency && it.type != TransactionType.TRANSFER }
+
+    private fun List<Transaction>.incomeTotal(currency: CurrencyCode) =
+        Money(filter { it.type == TransactionType.INCOME }.sumOf(Transaction::amountMinor), currency)
+
+    private fun List<Transaction>.expenseTotal(currency: CurrencyCode) =
+        Money(filter { it.type == TransactionType.EXPENSE }.sumOf(Transaction::amountMinor), currency)
+
+    private fun Transaction.isoCurrency(): CurrencyCode? =
+        CurrencyCode.entries.firstOrNull { it.isoCode.equals(currencyCode, ignoreCase = true) }
+
+    private fun displayCurrency(rows: List<Transaction>, accounts: List<Account>): CurrencyCode {
+        val dominant = rows
+            .mapNotNull { it.isoCurrency() }
+            .groupingBy { it }
+            .eachCount()
+            .maxByOrNull { it.value }
+            ?.key
+        return dominant
+            ?: accounts.firstNotNullOfOrNull { account ->
+                CurrencyCode.entries.firstOrNull {
+                    it.isoCode.equals(account.currencyCode, ignoreCase = true)
+                }
+            }
+            ?: CurrencyCode.IRR
     }
 
     private companion object {

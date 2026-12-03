@@ -66,7 +66,7 @@ class DashboardRecentTest {
     fun `tapping a row opens the ledger`() {
         var opened = 0
         composeRule.setContent {
-            Host(recent = rows, onOpenLedger = { opened++ })
+            Host(recent = rows, onSeeAll = { opened++ })
         }
 
         composeRule.onNodeWithText("Café Nima").performScrollTo().performClick()
@@ -78,7 +78,7 @@ class DashboardRecentTest {
     fun `see all opens the ledger`() {
         var opened = 0
         composeRule.setContent {
-            Host(recent = rows, onOpenLedger = { opened++ })
+            Host(recent = rows, onSeeAll = { opened++ })
         }
 
         composeRule.onAllNodesWithText("See all")[0].performScrollTo().performClick()
@@ -103,7 +103,7 @@ class DashboardRecentTest {
     @androidx.compose.runtime.Composable
     private fun Host(
         recent: List<RecentTransactionUi>,
-        onOpenLedger: () -> Unit = {},
+        onSeeAll: () -> Unit = {},
         onAddTransaction: () -> Unit = {},
     ) {
         AramTheme(darkTheme = true) {
@@ -114,9 +114,8 @@ class DashboardRecentTest {
             ) {
                 DashboardScreen(
                     displayName = "Ava Bennett",
-                    isLoading = false,
-                    recent = recent,
-                    onOpenLedger = onOpenLedger,
+                    state = DashboardUiState(isLoading = false, recent = recent),
+                    onSeeAll = onSeeAll,
                     onAddTransaction = onAddTransaction,
                 )
             }

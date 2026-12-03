@@ -12,14 +12,18 @@ import com.aram.core.model.CategoryKind
 import com.aram.core.model.Outcome
 import com.aram.core.model.Transaction
 import com.aram.core.model.TransactionType
+import com.aram.core.money.CurrencyCode
 import java.time.Clock
 import java.time.Instant
+import java.time.LocalDate
+import java.time.YearMonth
 import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -28,6 +32,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -36,23 +41,13 @@ import org.junit.Test
 class DashboardViewModelTest {
 
     private val dispatcher = StandardTestDispatcher()
-    private val clock: Clock = Clock.fixed(Instant.parse("2026-11-12T09:00:00Z"), ZoneOffset.UTC)
-
-    private val groceries = category("c-groceries", "Groceries", "groceries")
-    private val salary = category("c-salary", "Salary", "salary", CategoryKind.INCOME)
-    private val mainAccount = account("a1", "Main account")
-
-    private lateinit var repository: FakeTransactionRepository
-    private lateinit var directory: FakeLedgerDirectory
+    private val repository = FakeTransactionRepository()
+    private val directory = FakeDirectory()
+    private val clock = Clock.fixed(Instant.parse("2026-11-15T12:00:00Z"), ZoneOffset.UTC)
 
     @Before
     fun setUp() {
         Dispatchers.setMain(dispatcher)
-        repository = FakeTransactionRepository()
-        directory = FakeLedgerDirectory(
-            categories = listOf(groceries, salary),
-            accounts = listOf(mainAccount),
-        )
     }
 
     @After
@@ -60,191 +55,258 @@ class DashboardViewModelTest {
         Dispatchers.resetMain()
     }
 
+    private fun viewModel() = DashboardViewModel(repository, directory, clock)
+
+    private fun nov(day: Int) = LocalDate.of(2026, 11, day)
+        .atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+
+    private fun oct(day: Int) = LocalDate.of(2026, 10, day)
+        .atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+
     @Test
     fun `starts in the loading state`() = runTest(dispatcher) {
-        val viewModel = DashboardViewModel(repository, directory, clock)
+        val viewModel = viewModel()
 
         assertTrue(viewModel.uiState.value.isLoading)
-        assertTrue(viewModel.uiState.value.recent.isEmpty())
+        assertFalse(viewModel.uiState.value.hasError)
     }
 
     @Test
-    fun `maps the newest rows in ledger order`() = runTest(dispatcher) {
-        repository.recent.value = listOf(
-            expense("t3", note = "Café Nima", amount = 180_000, at = instant("2026-11-12T09:12:00Z")),
-            expense("t2", note = null, amount = 500_000, at = instant("2026-11-11T08:04:00Z")),
-            income("t1", amount = 85_000_000, at = instant("2026-11-10T07:00:00Z")),
+    fun `loads current month totals and previous month deltas`() = runTest(dispatcher) {
+        repository.rows.value = listOf(
+            transaction("e1", TransactionType.EXPENSE, 18_644_000, nov(3)),
+            transaction("i1", TransactionType.INCOME, 45_000_000, nov(1)),
+            transaction("t1", TransactionType.TRANSFER, -500_000, nov(4)),
+            transaction("t2", TransactionType.TRANSFER, 500_000, nov(4)),
+            transaction("e2", TransactionType.EXPENSE, 20_000_000, oct(5)),
+            transaction("i2", TransactionType.INCOME, 40_000_000, oct(1)),
         )
-
-        val viewModel = DashboardViewModel(repository, directory, clock)
+        val viewModel = viewModel()
         advanceUntilIdle()
 
         val state = viewModel.uiState.value
         assertFalse(state.isLoading)
-        assertEquals(listOf("t3", "t2", "t1"), state.recent.map { it.id })
-        assertEquals("Café Nima", state.recent[0].title)
-        assertEquals("Groceries · 09:12", state.recent[0].meta)
-        assertEquals(-180_000L, state.recent[0].amountMinor)
-        assertEquals("groceries", state.recent[0].categoryIconKey)
-        assertEquals("Groceries", state.recent[1].title)
-        assertEquals("Nov 11", state.recent[1].meta.substringAfter(" · "))
-        assertEquals("Salary", state.recent[2].title)
-        assertEquals(85_000_000L, state.recent[2].amountMinor)
-        assertTrue(state.recent[2].incoming)
+        assertFalse(state.hasError)
+        assertEquals(YearMonth.of(2026, 11), state.month)
+        assertEquals(18_644_000L, state.spent?.amountMinor)
+        assertEquals(26_356_000L, state.saved?.amountMinor)
+        assertEquals(26_356_000L, state.safeToSpend?.total?.amountMinor)
+        assertEquals(16, state.safeToSpend?.daysRemaining)
+        assertEquals(1_647_250L, state.safeToSpend?.dailyAmount?.amountMinor)
+        assertEquals(20_000_000L, state.previousSpent?.amountMinor)
+        assertEquals(20_000_000L, state.previousSaved?.amountMinor)
+        assertFalse(state.isEmpty)
     }
 
     @Test
-    fun `labels transfers with the source account`() = runTest(dispatcher) {
-        repository.recent.value = listOf(
-            transfer("t1", note = null, amount = 2_000_000, at = instant("2026-11-12T10:00:00Z")),
-        )
-
-        val viewModel = DashboardViewModel(repository, directory, clock)
+    fun `an empty month reports the first-run state`() = runTest(dispatcher) {
+        val viewModel = viewModel()
         advanceUntilIdle()
 
-        val row = viewModel.uiState.value.recent.single()
-        assertEquals("Transfer", row.title)
-        assertEquals("10:00 · Main account", row.meta)
-        assertEquals(-2_000_000L, row.amountMinor)
-        assertFalse(row.incoming)
+        val state = viewModel.uiState.value
+        assertTrue(state.isEmpty)
+        assertEquals(0L, state.spent?.amountMinor)
+        assertEquals(0L, state.saved?.amountMinor)
+        assertEquals(0L, state.safeToSpend?.dailyAmount?.amountMinor)
+        assertNull(state.previousSpent)
+        assertNull(state.previousSaved)
     }
 
     @Test
-    fun `only the recent slice is observed, never the full ledger`() = runTest(dispatcher) {
-        DashboardViewModel(repository, directory, clock)
+    fun `uses the transaction currency for formatting`() = runTest(dispatcher) {
+        repository.rows.value = listOf(
+            transaction("u1", TransactionType.EXPENSE, 1_850, nov(3), currency = "USD"),
+            transaction("u2", TransactionType.INCOME, 5_000, nov(1), currency = "USD"),
+        )
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        assertEquals(CurrencyCode.USD, viewModel.uiState.value.spent?.currency)
+    }
+
+    @Test
+    fun `a repository failure surfaces as an error and retry recovers`() = runTest(dispatcher) {
+        repository.failure = IllegalStateException("boom")
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        assertTrue(viewModel.uiState.value.hasError)
+        assertFalse(viewModel.uiState.value.isLoading)
+
+        repository.failure = null
+        repository.rows.value = listOf(
+            transaction("e1", TransactionType.EXPENSE, 1_000, nov(3)),
+        )
+        viewModel.retry()
+        advanceUntilIdle()
+
+        assertFalse(viewModel.uiState.value.hasError)
+        assertEquals(1_000L, viewModel.uiState.value.spent?.amountMinor)
+    }
+
+    @Test
+    fun `recent rows map title, meta, icon and signed amount`() = runTest(dispatcher) {
+        repository.rows.value = listOf(
+            transaction(
+                "e1", TransactionType.EXPENSE, 180_000, nov(15),
+                note = "Lunch", categoryId = "food",
+            ),
+            transaction(
+                "t1", TransactionType.TRANSFER, 500_000, nov(15),
+                note = null,
+            ),
+            transaction(
+                "i1", TransactionType.INCOME, 85_000_000, nov(14),
+                note = null, categoryId = "salary",
+            ),
+        )
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        val recent = viewModel.uiState.value.recent
+        assertEquals(listOf("e1", "t1", "i1"), recent.map { it.id })
+
+        val lunch = recent[0]
+        assertEquals("Lunch", lunch.title)
+        assertEquals("Food & Drinks · 00:00", lunch.meta)
+        assertEquals("food", lunch.categoryIconKey)
+        assertEquals(-180_000L, lunch.amountMinor)
+        assertFalse(lunch.incoming)
+
+        val transfer = recent[1]
+        assertEquals("Transfer", transfer.title)
+        assertEquals("00:00 · Cash", transfer.meta)
+        assertEquals(-500_000L, transfer.amountMinor)
+
+        val salary = recent[2]
+        assertEquals("Salary", salary.title)
+        assertEquals("Nov 14", salary.meta)
+        assertEquals(85_000_000L, salary.amountMinor)
+        assertTrue(salary.incoming)
+    }
+
+    @Test
+    fun `recent rows follow their own currency fraction digits`() = runTest(dispatcher) {
+        repository.rows.value = listOf(
+            transaction("usd", TransactionType.EXPENSE, 1_850, nov(15), currency = "USD"),
+            transaction("irr", TransactionType.EXPENSE, 500_000, nov(15)),
+        )
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        assertEquals(2, viewModel.uiState.value.recent[0].fractionDigits)
+        assertEquals(0, viewModel.uiState.value.recent[1].fractionDigits)
+    }
+
+    @Test
+    fun `requests only the five-row recent slice`() = runTest(dispatcher) {
+        viewModel()
         advanceUntilIdle()
 
         assertEquals(5, repository.lastRecentLimit)
-        assertEquals(0, repository.observeTransactionsCalls)
     }
-
-    @Test
-    fun `an empty ledger yields an empty recent list`() = runTest(dispatcher) {
-        val viewModel = DashboardViewModel(repository, directory, clock)
-        advanceUntilIdle()
-
-        assertFalse(viewModel.uiState.value.isLoading)
-        assertTrue(viewModel.uiState.value.recent.isEmpty())
-    }
-
-    @Test
-    fun `fraction digits follow the row currency`() = runTest(dispatcher) {
-        repository.recent.value = listOf(
-            expense("eur", note = "Train", amount = 12_50, at = instant("2026-11-12T09:00:00Z"))
-                .copy(currencyCode = "EUR"),
-            expense("irr", note = "Taxi", amount = 500_000, at = instant("2026-11-12T08:00:00Z")),
-        )
-
-        val viewModel = DashboardViewModel(repository, directory, clock)
-        advanceUntilIdle()
-
-        val rows = viewModel.uiState.value.recent
-        assertEquals(2, rows[0].fractionDigits)
-        assertEquals(0, rows[1].fractionDigits)
-    }
-
-    private fun expense(id: String, note: String?, amount: Long, at: Long) =
-        transaction(id, TransactionType.EXPENSE, amount, at, note, categoryId = groceries.id)
-
-    private fun income(id: String, amount: Long, at: Long) =
-        transaction(id, TransactionType.INCOME, amount, at, note = "Salary", categoryId = salary.id)
-
-    private fun transfer(id: String, note: String?, amount: Long, at: Long) =
-        transaction(
-            id, TransactionType.TRANSFER, amount, at, note,
-            categoryId = null, transferGroupId = "g1",
-        )
 
     private fun transaction(
         id: String,
         type: TransactionType,
         amountMinor: Long,
         occurredAt: Long,
-        note: String?,
-        categoryId: String?,
-        transferGroupId: String? = null,
+        currency: String = "IRR",
+        note: String? = null,
+        categoryId: String? = null,
     ) = Transaction(
         id = id,
-        accountId = mainAccount.id,
+        accountId = "cash",
         categoryId = categoryId,
         type = type,
         amountMinor = amountMinor,
-        currencyCode = "IRR",
+        currencyCode = currency,
         occurredAt = occurredAt,
         note = note,
-        transferGroupId = transferGroupId,
+        transferGroupId = if (type == TransactionType.TRANSFER) "group-$id" else null,
         recurringRuleId = null,
     )
 
-    private fun instant(iso: String): Long = Instant.parse(iso).toEpochMilli()
+    private class FakeTransactionRepository : TransactionRepository {
 
-    private fun category(
-        id: String,
-        name: String,
-        iconKey: String,
-        kind: CategoryKind = CategoryKind.EXPENSE,
-    ) = Category(
-        id = id,
-        name = name,
-        kind = kind,
-        parentId = null,
-        colorArgb = 0,
-        iconKey = iconKey,
-        archived = false,
-    )
+        val rows = MutableStateFlow<List<Transaction>>(emptyList())
+        var failure: Throwable? = null
+        var lastRecentLimit: Int? = null
 
-    private fun account(id: String, name: String) = Account(
-        id = id,
-        name = name,
-        type = AccountType.BANK,
-        currencyCode = "IRR",
-        openingBalanceMinor = 0,
-        colorArgb = 0,
-        iconKey = "card",
-        archived = false,
-    )
-}
+        override fun observeTransactions(
+            fromInclusive: Long,
+            toExclusive: Long,
+        ): Flow<List<Transaction>> = rows.map { list ->
+            failure?.let { throw it }
+            list.filter { it.occurredAt in fromInclusive until toExclusive }
+        }
 
-private class FakeTransactionRepository : TransactionRepository {
+        override fun observeRecent(limit: Int): Flow<List<Transaction>> {
+            lastRecentLimit = limit
+            return rows.map { it.sortedByDescending(Transaction::occurredAt).take(limit) }
+        }
 
-    val recent = MutableStateFlow<List<Transaction>>(emptyList())
-    var lastRecentLimit: Int? = null
-    var observeTransactionsCalls = 0
+        override fun observeTransaction(id: String): Flow<Transaction?> =
+            rows.map { list -> list.firstOrNull { it.id == id } }
 
-    override fun observeTransactions(fromInclusive: Long, toExclusive: Long): Flow<List<Transaction>> {
-        observeTransactionsCalls++
-        return flowOf(emptyList())
+        override fun search(filter: TransactionFilter): Flow<List<Transaction>> =
+            flowOf(emptyList())
+
+        override suspend fun createTransfer(draft: TransferDraft): Outcome<String> =
+            error("unused")
+
+        override suspend fun create(draft: TransactionDraft): Outcome<Transaction> =
+            error("unused")
+
+        override suspend fun update(id: String, draft: TransactionDraft): Outcome<Transaction> =
+            error("unused")
+
+        override suspend fun softDelete(id: String): Outcome<Unit> = error("unused")
+
+        override suspend fun restore(id: String): Outcome<Unit> = error("unused")
     }
 
-    override fun observeRecent(limit: Int): Flow<List<Transaction>> {
-        lastRecentLimit = limit
-        return recent
+    private class FakeDirectory : LedgerDirectory {
+
+        private val accounts = MutableStateFlow(
+            listOf(
+                Account(
+                    id = "cash",
+                    name = "Cash",
+                    type = AccountType.CASH,
+                    currencyCode = "IRR",
+                    openingBalanceMinor = 0,
+                    colorArgb = 0xFF0E9F6E.toInt(),
+                    iconKey = "wallet",
+                    archived = false,
+                ),
+            ),
+        )
+        private val categories = MutableStateFlow(
+            listOf(
+                Category(
+                    id = "food",
+                    name = "Food & Drinks",
+                    kind = CategoryKind.EXPENSE,
+                    parentId = null,
+                    colorArgb = 0,
+                    iconKey = "food",
+                    archived = false,
+                ),
+                Category(
+                    id = "salary",
+                    name = "Salary",
+                    kind = CategoryKind.INCOME,
+                    parentId = null,
+                    colorArgb = 0,
+                    iconKey = "salary",
+                    archived = false,
+                ),
+            ),
+        )
+
+        override fun observeAccounts(): Flow<List<Account>> = accounts
+
+        override fun observeCategories(): Flow<List<Category>> = categories
     }
-
-    override fun observeTransaction(id: String): Flow<Transaction?> = flowOf(null)
-
-    override fun search(filter: TransactionFilter): Flow<List<Transaction>> = flowOf(emptyList())
-
-    override suspend fun createTransfer(draft: TransferDraft): Outcome<String> = error("not used")
-
-    override suspend fun create(draft: TransactionDraft): Outcome<Transaction> = error("not used")
-
-    override suspend fun update(id: String, draft: TransactionDraft): Outcome<Transaction> = error("not used")
-
-    override suspend fun softDelete(id: String): Outcome<Unit> = error("not used")
-
-    override suspend fun restore(id: String): Outcome<Unit> = error("not used")
-}
-
-private class FakeLedgerDirectory(
-    categories: List<Category> = emptyList(),
-    accounts: List<Account> = emptyList(),
-) : LedgerDirectory {
-
-    val categoryFlow = MutableStateFlow(categories)
-    val accountFlow = MutableStateFlow(accounts)
-
-    override fun observeAccounts(): Flow<List<Account>> = accountFlow
-
-    override fun observeCategories(): Flow<List<Category>> = categoryFlow
 }

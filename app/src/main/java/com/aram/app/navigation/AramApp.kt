@@ -202,7 +202,8 @@ private fun MainScaffold(
                 composable(MainTab.Home.route) {
                     DashboardRoute(
                         displayName = profile.displayName,
-                        onOpenLedger = { navigateTo(MainTab.Activity) },
+                        onSeeAll = { navigateTo(MainTab.Activity) },
+                        onExplainSafeToSpend = {},
                         onAddTransaction = { navController.navigate(ADD_TRANSACTION_ROUTE) },
                     )
                 }
