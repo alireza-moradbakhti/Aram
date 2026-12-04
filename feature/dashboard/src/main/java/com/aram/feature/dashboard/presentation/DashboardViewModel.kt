@@ -43,6 +43,15 @@ data class RecentTransactionUi(
     val incoming: Boolean,
 )
 
+data class DonutUiState(
+    val monthLabel: String = "",
+    val totalMinor: Long = 0L,
+    val fractionDigits: Int = 0,
+    val slices: List<DonutSlice> = emptyList(),
+) {
+    val isEmpty: Boolean get() = slices.isEmpty()
+}
+
 data class DashboardUiState(
     val isLoading: Boolean = true,
     val hasError: Boolean = false,
@@ -54,6 +63,7 @@ data class DashboardUiState(
     val previousSaved: Money? = null,
     val isEmpty: Boolean = false,
     val recent: List<RecentTransactionUi> = emptyList(),
+    val donut: DonutUiState = DonutUiState(),
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -147,6 +157,35 @@ class DashboardViewModel @Inject constructor(
             previousSaved = (previousIncome - previousSpent).takeIf { previous.isNotEmpty() },
             isEmpty = current.isEmpty(),
             recent = recentRows.map { it.toRecent(categoriesById, accountsById, today) },
+            donut = toDonutState(month, current, categoriesById, currency),
+        )
+    }
+
+    private fun toDonutState(
+        month: YearMonth,
+        rows: List<Transaction>,
+        categories: Map<String, Category>,
+        currency: CurrencyCode,
+    ): DonutUiState {
+        val spends = rows
+            .filter { it.type == TransactionType.EXPENSE }
+            .groupBy(Transaction::categoryId)
+            .mapNotNull { (categoryId, transactions) ->
+                val amount = transactions.sumOf(Transaction::amountMinor)
+                if (amount <= 0L) return@mapNotNull null
+                val category = categoryId?.let(categories::get)
+                CategorySpend(
+                    categoryId = categoryId ?: UNCATEGORIZED,
+                    label = category?.name ?: UNCATEGORIZED_LABEL,
+                    colorArgb = category?.colorArgb ?: 0,
+                    amountMinor = amount,
+                )
+            }
+        return DonutUiState(
+            monthLabel = MONTH_FORMAT.format(month),
+            totalMinor = spends.sumOf(CategorySpend::amountMinor),
+            fractionDigits = currency.fractionDigits,
+            slices = buildDonutSlices(spends),
         )
     }
 
@@ -218,7 +257,10 @@ class DashboardViewModel @Inject constructor(
 
     private companion object {
         const val RECENT_LIMIT = 5
+        const val UNCATEGORIZED = "uncategorized"
+        const val UNCATEGORIZED_LABEL = "Other"
         val TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm", Locale.US)
         val DATE_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("MMM d", Locale.US)
+        val MONTH_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("MMMM", Locale.US)
     }
 }

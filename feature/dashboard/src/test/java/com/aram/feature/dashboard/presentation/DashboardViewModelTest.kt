@@ -206,6 +206,43 @@ class DashboardViewModelTest {
         assertEquals(5, repository.lastRecentLimit)
     }
 
+    @Test
+    fun `donut groups current month expenses by category`() = runTest(dispatcher) {
+        repository.rows.value = listOf(
+            transaction("a", TransactionType.EXPENSE, 980_000, nov(5), categoryId = "food"),
+            transaction("b", TransactionType.EXPENSE, 20_000, nov(6), categoryId = "food"),
+            transaction("c", TransactionType.EXPENSE, 100_000, nov(7)),
+            transaction("d", TransactionType.INCOME, 5_000_000, nov(10), categoryId = "salary"),
+            transaction("e", TransactionType.EXPENSE, 999_999, oct(31), categoryId = "food"),
+        )
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        val donut = viewModel.uiState.value.donut
+        assertEquals("November", donut.monthLabel)
+        assertEquals(1_100_000L, donut.totalMinor)
+        assertEquals(0, donut.fractionDigits)
+        assertFalse(donut.isEmpty)
+        assertEquals(listOf("Food & Drinks", "Other"), donut.slices.map { it.label })
+        assertEquals(listOf(1_000_000L, 100_000L), donut.slices.map { it.amountMinor })
+        assertEquals(listOf(91, 9), donut.slices.map { it.percent })
+        assertEquals(360.0, donut.slices.sumOf { it.sweepAngle.toDouble() }, 0.01)
+    }
+
+    @Test
+    fun `empty month yields a zero donut without slices`() = runTest(dispatcher) {
+        repository.rows.value = listOf(
+            transaction("salary", TransactionType.INCOME, 5_000_000, nov(10), categoryId = "salary"),
+        )
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        val donut = viewModel.uiState.value.donut
+        assertTrue(donut.isEmpty)
+        assertEquals(0L, donut.totalMinor)
+        assertTrue(donut.slices.isEmpty())
+    }
+
     private fun transaction(
         id: String,
         type: TransactionType,
