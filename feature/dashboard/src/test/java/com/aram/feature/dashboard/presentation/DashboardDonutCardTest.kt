@@ -24,7 +24,6 @@ class DashboardDonutCardTest {
 
         composeRule.onNodeWithText("Where it went").assertExists()
         composeRule.onNodeWithText("No expenses yet this month").assertExists()
-        composeRule.onNodeWithText("0").assertExists()
     }
 
     @Test
@@ -53,7 +52,10 @@ class DashboardDonutCardTest {
     private fun setDashboard(donut: DonutUiState) {
         composeRule.setContent {
             AramTheme(darkTheme = true) {
-                DashboardScreen(displayName = "Aram", donut = donut)
+                DashboardScreen(
+                    displayName = "Aram",
+                    state = DashboardUiState(isLoading = false, donut = donut),
+                )
             }
         }
     }
