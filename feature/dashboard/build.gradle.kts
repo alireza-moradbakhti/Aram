@@ -34,6 +34,8 @@ android {
 dependencies {
     implementation(project(":core:domain"))
     implementation(project(":core:designsystem"))
+    implementation(project(":core:domain"))
+    implementation(project(":core:money"))
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.bundles.lifecycle)
     implementation(libs.androidx.hilt.navigation.compose)
@@ -47,6 +49,7 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.turbine)
     testImplementation(libs.androidx.junit)
     testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.robolectric)

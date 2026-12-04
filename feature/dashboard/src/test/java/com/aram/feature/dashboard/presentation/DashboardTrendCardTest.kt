@@ -54,7 +54,10 @@ class DashboardTrendCardTest {
     private fun setDashboard(trend: TrendUiState) {
         composeRule.setContent {
             AramTheme(darkTheme = true) {
-                DashboardScreen(displayName = "Aram", trend = trend)
+                DashboardScreen(
+                    displayName = "Aram",
+                    state = DashboardUiState(isLoading = false, trend = trend),
+                )
             }
         }
     }
