@@ -64,6 +64,7 @@ data class DashboardUiState(
     val isEmpty: Boolean = false,
     val recent: List<RecentTransactionUi> = emptyList(),
     val donut: DonutUiState = DonutUiState(),
+    val trend: TrendUiState = TrendUiState(),
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -97,20 +98,20 @@ class DashboardViewModel @Inject constructor(
         val zone = clock.zone
         fun startOf(month: YearMonth) = month.atDay(1).atStartOfDay(zone).toInstant().toEpochMilli()
 
-        // The recent slice is its own bounded query: the dashboard never loads
-        // the full ledger, that belongs to the Activity tab (AR-018).
+        // One bounded query covers the six-month trend, the current month and
+        // the previous month; the recent slice stays its own five-row query so
+        // the dashboard never loads the full ledger (AR-017/AR-018).
+        val firstMonth = month.minusMonths((TREND_MONTHS - 1).toLong())
         return combine(
-            repository.observeTransactions(startOf(month), startOf(month.plusMonths(1))),
-            repository.observeTransactions(startOf(month.minusMonths(1)), startOf(month)),
+            repository.observeTransactions(startOf(firstMonth), startOf(month.plusMonths(1))),
             repository.observeRecent(RECENT_LIMIT),
             directory.observeCategories(),
             directory.observeAccounts(),
-        ) { rows, previousRows, recentRows, categories, accounts ->
+        ) { rows, recentRows, categories, accounts ->
             buildState(
                 month = month,
                 today = today,
                 rows = rows,
-                previousRows = previousRows,
                 recentRows = recentRows,
                 categories = categories,
                 accounts = accounts,
@@ -124,13 +125,21 @@ class DashboardViewModel @Inject constructor(
         month: YearMonth,
         today: LocalDate,
         rows: List<Transaction>,
-        previousRows: List<Transaction>,
         recentRows: List<Transaction>,
         categories: List<Category>,
         accounts: List<Account>,
     ): DashboardUiState {
-        val currency = displayCurrency(rows + previousRows, accounts)
-        val current = rows.inCurrency(currency)
+        fun inMonth(month: YearMonth): List<Transaction> {
+            val from = month.atDay(1).atStartOfDay(clock.zone).toInstant().toEpochMilli()
+            val to = month.plusMonths(1).atDay(1).atStartOfDay(clock.zone).toInstant().toEpochMilli()
+            return rows.filter { it.occurredAt in from until to }
+        }
+
+        val monthRows = inMonth(month)
+        val previousRows = inMonth(month.minusMonths(1))
+
+        val currency = displayCurrency(monthRows + previousRows, accounts)
+        val current = monthRows.inCurrency(currency)
         val previous = previousRows.inCurrency(currency)
 
         val income = current.incomeTotal(currency)
@@ -158,6 +167,14 @@ class DashboardViewModel @Inject constructor(
             isEmpty = current.isEmpty(),
             recent = recentRows.map { it.toRecent(categoriesById, accountsById, today) },
             donut = toDonutState(month, current, categoriesById, currency),
+            trend = TrendUiState(
+                buckets = buildMonthlyTrend(
+                    rows = rows,
+                    endMonth = month,
+                    zone = clock.zone,
+                    months = TREND_MONTHS,
+                ),
+            ),
         )
     }
 
@@ -257,6 +274,7 @@ class DashboardViewModel @Inject constructor(
 
     private companion object {
         const val RECENT_LIMIT = 5
+        const val TREND_MONTHS = 6
         const val UNCATEGORIZED = "uncategorized"
         const val UNCATEGORIZED_LABEL = "Other"
         val TIME_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm", Locale.US)

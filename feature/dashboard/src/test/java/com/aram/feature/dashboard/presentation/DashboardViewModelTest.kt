@@ -16,6 +16,7 @@ import com.aram.core.money.CurrencyCode
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.YearMonth
 import java.time.ZoneOffset
 import kotlinx.coroutines.Dispatchers
@@ -62,6 +63,10 @@ class DashboardViewModelTest {
 
     private fun oct(day: Int) = LocalDate.of(2026, 10, day)
         .atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+
+    private fun at(year: Int, month: Int, day: Int, hour: Int = 0) =
+        LocalDateTime.of(year, month, day, hour, 0)
+            .toInstant(ZoneOffset.UTC).toEpochMilli()
 
     @Test
     fun `starts in the loading state`() = runTest(dispatcher) {
@@ -243,6 +248,54 @@ class DashboardViewModelTest {
         assertTrue(donut.slices.isEmpty())
     }
 
+    @Test
+    fun `trend buckets the last six months on the injected clock`() = runTest(dispatcher) {
+        repository.rows.value = listOf(
+            transaction("n1", TransactionType.EXPENSE, 300_000, at(2026, 11, 5, 9)),
+            transaction("n2", TransactionType.INCOME, 5_000_000, at(2026, 11, 1, 8)),
+            transaction("o1", TransactionType.EXPENSE, 900_000, at(2026, 10, 20, 12)),
+            transaction("o2", TransactionType.TRANSFER, 700_000, at(2026, 10, 2, 12)),
+            transaction("a1", TransactionType.EXPENSE, 123_000, at(2026, 4, 30, 12)),
+        )
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        val trend = viewModel.uiState.value.trend
+        assertEquals(
+            listOf("Jun", "Jul", "Aug", "Sep", "Oct", "Nov"),
+            trend.buckets.map { it.label },
+        )
+        assertEquals(
+            listOf(0L, 0L, 0L, 0L, 900_000L, 300_000L),
+            trend.buckets.map { it.expenseMinor },
+        )
+        assertEquals(
+            listOf(0L, 0L, 0L, 0L, 0L, 5_000_000L),
+            trend.buckets.map { it.incomeMinor },
+        )
+        assertFalse(trend.isEmpty)
+    }
+
+    @Test
+    fun `empty history leaves every trend bucket at zero`() = runTest(dispatcher) {
+        val viewModel = viewModel()
+        advanceUntilIdle()
+
+        assertEquals(6, viewModel.uiState.value.trend.buckets.size)
+        assertTrue(viewModel.uiState.value.trend.isEmpty)
+    }
+
+    @Test
+    fun `repository is queried with the six-month half-open window`() = runTest(dispatcher) {
+        viewModel()
+        advanceUntilIdle()
+
+        val expectedFrom = at(2026, 6, 1)
+        val expectedTo = at(2026, 12, 1)
+        assertEquals(expectedFrom, repository.lastFrom)
+        assertEquals(expectedTo, repository.lastTo)
+    }
+
     private fun transaction(
         id: String,
         type: TransactionType,
@@ -269,13 +322,19 @@ class DashboardViewModelTest {
         val rows = MutableStateFlow<List<Transaction>>(emptyList())
         var failure: Throwable? = null
         var lastRecentLimit: Int? = null
+        var lastFrom: Long? = null
+        var lastTo: Long? = null
 
         override fun observeTransactions(
             fromInclusive: Long,
             toExclusive: Long,
-        ): Flow<List<Transaction>> = rows.map { list ->
-            failure?.let { throw it }
-            list.filter { it.occurredAt in fromInclusive until toExclusive }
+        ): Flow<List<Transaction>> {
+            lastFrom = fromInclusive
+            lastTo = toExclusive
+            return rows.map { list ->
+                failure?.let { throw it }
+                list.filter { it.occurredAt in fromInclusive until toExclusive }
+            }
         }
 
         override fun observeRecent(limit: Int): Flow<List<Transaction>> {
