@@ -42,6 +42,11 @@ import com.aram.core.model.UserProfile
 import com.aram.core.network.mock.MockScenario
 import com.aram.feature.budgets.presentation.BudgetsRoute
 import com.aram.feature.dashboard.presentation.DashboardRoute
+import com.aram.feature.goals.presentation.CONTRIBUTE_ROUTE
+import com.aram.feature.goals.presentation.ContributeRoute
+import com.aram.feature.goals.presentation.GOAL_EDITOR_ROUTE
+import com.aram.feature.goals.presentation.GOAL_ID_ARG
+import com.aram.feature.goals.presentation.GoalEditorRoute
 import com.aram.feature.onboarding.presentation.AramSplashScreen
 import com.aram.feature.onboarding.presentation.DemoCredentials
 import com.aram.feature.onboarding.presentation.EntryRoute
@@ -148,7 +153,9 @@ private fun MainScaffold(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
     val isAddRoute = currentDestination?.route == ADD_TRANSACTION_ROUTE
-    val isSheetRoute = isAddRoute || currentDestination?.route == EDIT_TRANSACTION_ROUTE
+    val isSheetRoute = isAddRoute || currentDestination?.route == EDIT_TRANSACTION_ROUTE ||
+        currentDestination?.route == GOAL_EDITOR_ROUTE ||
+        currentDestination?.route == CONTRIBUTE_ROUTE
     val currentTab = MainTab.entries.firstOrNull { tab ->
         currentDestination?.hierarchy?.any { it.route == tab.route } == true
     } ?: MainTab.Home
@@ -288,6 +295,42 @@ private fun MainScaffold(
                                     onUndoDelete(id)
                                 }
                             }
+                        },
+                    )
+                }
+                composable(
+                    route = GOAL_EDITOR_ROUTE,
+                    arguments = listOf(
+                        navArgument(GOAL_ID_ARG) {
+                            type = NavType.StringType
+                            nullable = true
+                            defaultValue = null
+                        },
+                    ),
+                ) {
+                    GoalEditorRoute(
+                        onClose = { navController.popBackStack() },
+                        onSaved = {
+                            navController.popBackStack()
+                            scope.launch { snackbarHostState.showSnackbar("Goal saved") }
+                        },
+                        onArchived = {
+                            navController.popBackStack()
+                            scope.launch { snackbarHostState.showSnackbar("Goal archived") }
+                        },
+                    )
+                }
+                composable(
+                    route = CONTRIBUTE_ROUTE,
+                    arguments = listOf(
+                        navArgument(GOAL_ID_ARG) { type = NavType.StringType },
+                    ),
+                ) {
+                    ContributeRoute(
+                        onClose = { navController.popBackStack() },
+                        onAdded = {
+                            navController.popBackStack()
+                            scope.launch { snackbarHostState.showSnackbar("Added to goal") }
                         },
                     )
                 }

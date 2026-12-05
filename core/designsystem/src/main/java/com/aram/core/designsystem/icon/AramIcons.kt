@@ -300,6 +300,20 @@ object AramIcons {
         "M12 7v5l3 2",
     )
 
+    val laptop: ImageVector = lineIcon(
+        "Laptop",
+        "M5 14V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8",
+        "M3 18h18",
+    )
+
+    val phone: ImageVector = lineIcon(
+        "Phone",
+        "M8 2.5h8A1.5 1.5 0 0 1 17.5 4v16a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 20V4A1.5 1.5 0 0 1 8 2.5Z",
+        "M11 18h2",
+    )
+
+    val plane: ImageVector = lineIcon("Plane", "m3 11 18-7-7 18-3-8-8-3Z")
+
     val aramGlyph: ImageVector = lineIcon(
         "AramGlyph",
         "M5 19 12 5l7 14",
