@@ -171,7 +171,7 @@ class GoalsScreenTest {
             GoalsScreen(
                 state = state,
                 onCreateGoal = onCreateGoal,
-                onAddMoney = {},
+                onOpenGoal = {},
                 onSelectFilter = {},
             )
         }

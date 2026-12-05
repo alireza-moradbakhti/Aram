@@ -44,11 +44,14 @@ import com.aram.feature.budgets.presentation.BudgetsRoute
 import com.aram.feature.dashboard.presentation.DashboardRoute
 import com.aram.feature.goals.presentation.CONTRIBUTE_ROUTE
 import com.aram.feature.goals.presentation.ContributeRoute
+import com.aram.feature.goals.presentation.GOAL_DETAIL_ROUTE
 import com.aram.feature.goals.presentation.GOAL_EDITOR_ROUTE
 import com.aram.feature.goals.presentation.GOAL_ID_ARG
+import com.aram.feature.goals.presentation.GoalDetailRoute
 import com.aram.feature.goals.presentation.GoalEditorRoute
 import com.aram.feature.goals.presentation.GoalsRoute
 import com.aram.feature.goals.presentation.contributeRoute
+import com.aram.feature.goals.presentation.goalDetailRoute
 import com.aram.feature.goals.presentation.goalEditorRoute
 import com.aram.feature.onboarding.presentation.AramSplashScreen
 import com.aram.feature.onboarding.presentation.DemoCredentials
@@ -160,7 +163,8 @@ private fun MainScaffold(
     val hideChrome = isAddRoute || currentDestination?.route == EDIT_TRANSACTION_ROUTE ||
         currentDestination?.route == GOAL_EDITOR_ROUTE ||
         currentDestination?.route == CONTRIBUTE_ROUTE ||
-        currentDestination?.route == GOALS_ROUTE
+        currentDestination?.route == GOALS_ROUTE ||
+        currentDestination?.route == GOAL_DETAIL_ROUTE
     val currentTab = MainTab.entries.firstOrNull { tab ->
         currentDestination?.hierarchy?.any { it.route == tab.route } == true
     } ?: MainTab.Home
@@ -308,7 +312,19 @@ private fun MainScaffold(
                     GoalsRoute(
                         onBack = { navController.popBackStack() },
                         onCreateGoal = { navController.navigate(goalEditorRoute()) },
+                        onOpenGoal = { id -> navController.navigate(goalDetailRoute(id)) },
+                    )
+                }
+                composable(
+                    route = GOAL_DETAIL_ROUTE,
+                    arguments = listOf(
+                        navArgument(GOAL_ID_ARG) { type = NavType.StringType },
+                    ),
+                ) {
+                    GoalDetailRoute(
+                        onBack = { navController.popBackStack() },
                         onAddMoney = { id -> navController.navigate(contributeRoute(id)) },
+                        onEdit = { id -> navController.navigate(goalEditorRoute(id)) },
                     )
                 }
                 composable(
