@@ -61,7 +61,7 @@ internal fun goalProgressTag(id: String): String = "goal-progress-$id"
 fun GoalsRoute(
     onBack: () -> Unit = {},
     onCreateGoal: () -> Unit = {},
-    onAddMoney: (String) -> Unit = {},
+    onOpenGoal: (String) -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: GoalsViewModel = hiltViewModel(),
 ) {
@@ -70,7 +70,7 @@ fun GoalsRoute(
         state = state,
         onBack = onBack,
         onCreateGoal = onCreateGoal,
-        onAddMoney = onAddMoney,
+        onOpenGoal = onOpenGoal,
         onSelectFilter = viewModel::onSelectFilter,
         modifier = modifier,
     )
@@ -82,7 +82,7 @@ fun GoalsScreen(
     modifier: Modifier = Modifier,
     onBack: () -> Unit = {},
     onCreateGoal: () -> Unit = {},
-    onAddMoney: (String) -> Unit = {},
+    onOpenGoal: (String) -> Unit = {},
     onSelectFilter: (GoalsFilter) -> Unit = {},
 ) {
     Column(
@@ -122,7 +122,7 @@ fun GoalsScreen(
             else -> GoalsContent(
                 state = state,
                 onCreateGoal = onCreateGoal,
-                onAddMoney = onAddMoney,
+                onOpenGoal = onOpenGoal,
                 onSelectFilter = onSelectFilter,
             )
         }
@@ -133,7 +133,7 @@ fun GoalsScreen(
 private fun GoalsContent(
     state: GoalsUiState,
     onCreateGoal: () -> Unit,
-    onAddMoney: (String) -> Unit,
+    onOpenGoal: (String) -> Unit,
     onSelectFilter: (GoalsFilter) -> Unit,
 ) {
     SavingsHero(state = state)
@@ -160,7 +160,7 @@ private fun GoalsContent(
                     goal = goal,
                     currencyCode = state.currencyCode,
                     fractionDigits = state.fractionDigits,
-                    onClick = { onAddMoney(goal.id) },
+                    onClick = { onOpenGoal(goal.id) },
                 )
             }
         }
