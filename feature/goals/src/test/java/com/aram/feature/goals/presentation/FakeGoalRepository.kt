@@ -25,11 +25,19 @@ class FakeGoalRepository(initial: GoalProgress? = null) : GoalRepository {
 
     private val goalFlow = MutableStateFlow(initial)
     private val goalsFlow = MutableStateFlow(initial?.let(::listOf) ?: emptyList())
-    private val contributionsFlow = MutableStateFlow<List<GoalContribution>>(emptyList())
+    private val contributionsFlows = mutableMapOf<String, MutableStateFlow<List<GoalContribution>>>()
 
     fun emit(progress: GoalProgress?) {
         goalFlow.value = progress
         goalsFlow.value = progress?.let(::listOf) ?: emptyList()
+    }
+
+    fun emitGoals(goals: List<GoalProgress>) {
+        goalsFlow.value = goals
+    }
+
+    fun emitContributions(goalId: String, contributions: List<GoalContribution>) {
+        contributionsFlowOf(goalId).value = contributions
     }
 
     override fun observeGoals(includeArchived: Boolean): Flow<List<GoalProgress>> = goalsFlow
@@ -37,7 +45,10 @@ class FakeGoalRepository(initial: GoalProgress? = null) : GoalRepository {
     override fun observeGoal(id: String): Flow<GoalProgress?> = goalFlow
 
     override fun observeContributions(goalId: String): Flow<List<GoalContribution>> =
-        contributionsFlow
+        contributionsFlowOf(goalId)
+
+    private fun contributionsFlowOf(goalId: String): MutableStateFlow<List<GoalContribution>> =
+        contributionsFlows.getOrPut(goalId) { MutableStateFlow(emptyList()) }
 
     override suspend fun create(draft: GoalDraft): Outcome<SavingsGoal> {
         created += draft
@@ -63,7 +74,9 @@ class FakeGoalRepository(initial: GoalProgress? = null) : GoalRepository {
     }
 
     override suspend fun deleteContribution(id: String): Outcome<Unit> {
-        contributionsFlow.value = contributionsFlow.value.filterNot { it.id == id }
+        contributionsFlows.values.forEach { flow ->
+            flow.value = flow.value.filterNot { it.id == id }
+        }
         return Outcome.Success(Unit)
     }
 

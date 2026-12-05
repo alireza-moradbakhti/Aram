@@ -97,6 +97,7 @@ fun DashboardRoute(
     onSeeAll: () -> Unit = {},
     onExplainSafeToSpend: () -> Unit = {},
     onAddTransaction: () -> Unit = {},
+    onOpenGoals: () -> Unit = {},
     viewModel: DashboardViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -106,6 +107,7 @@ fun DashboardRoute(
         onExplainSafeToSpend = onExplainSafeToSpend,
         onSeeAll = onSeeAll,
         onAddTransaction = onAddTransaction,
+        onOpenGoals = onOpenGoals,
         onRetry = viewModel::retry,
         modifier = modifier,
     )
@@ -119,6 +121,7 @@ fun DashboardScreen(
     onExplainSafeToSpend: () -> Unit = {},
     onSeeAll: () -> Unit = {},
     onAddTransaction: () -> Unit = {},
+    onOpenGoals: () -> Unit = {},
     onRetry: () -> Unit = {},
 ) {
     val phase = when {
@@ -150,6 +153,7 @@ fun DashboardScreen(
                     onExplainSafeToSpend = onExplainSafeToSpend,
                     onSeeAll = onSeeAll,
                     onAddTransaction = onAddTransaction,
+                    onOpenGoals = onOpenGoals,
                 )
             }
         }
@@ -163,6 +167,7 @@ private fun DashboardContent(
     onExplainSafeToSpend: () -> Unit,
     onSeeAll: () -> Unit,
     onAddTransaction: () -> Unit,
+    onOpenGoals: () -> Unit,
 ) {
     val colors = MaterialTheme.aramColors
     val currency = state.spent?.currency ?: CurrencyCode.IRR
@@ -233,10 +238,10 @@ private fun DashboardContent(
         Spacer(Modifier.height(12.dp))
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ActionTile(AramIcons.add, "Add", Modifier.weight(1f))
+            ActionTile(AramIcons.add, "Add", Modifier.weight(1f), onClick = onAddTransaction)
             ActionTile(AramIcons.wallet, "Income", Modifier.weight(1f))
             ActionTile(AramIcons.qr, "Scan", Modifier.weight(1f))
-            ActionTile(AramIcons.target, "Goal", Modifier.weight(1f))
+            ActionTile(AramIcons.target, "Goal", Modifier.weight(1f), onClick = onOpenGoals)
         }
 
         AramSectionHeader(
@@ -1019,6 +1024,7 @@ private fun ActionTile(
     icon: ImageVector,
     label: String,
     modifier: Modifier = Modifier,
+    onClick: () -> Unit = {},
 ) {
     val colors = MaterialTheme.aramColors
     Column(
@@ -1026,7 +1032,7 @@ private fun ActionTile(
             .clip(RoundedCornerShape(14.dp))
             .background(colors.surface1)
             .border(1.dp, colors.border, RoundedCornerShape(14.dp))
-            .clickable {}
+            .clickable(onClick = onClick)
             .padding(vertical = 12.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

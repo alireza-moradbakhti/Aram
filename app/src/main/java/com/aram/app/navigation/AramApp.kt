@@ -47,6 +47,9 @@ import com.aram.feature.goals.presentation.ContributeRoute
 import com.aram.feature.goals.presentation.GOAL_EDITOR_ROUTE
 import com.aram.feature.goals.presentation.GOAL_ID_ARG
 import com.aram.feature.goals.presentation.GoalEditorRoute
+import com.aram.feature.goals.presentation.GoalsRoute
+import com.aram.feature.goals.presentation.contributeRoute
+import com.aram.feature.goals.presentation.goalEditorRoute
 import com.aram.feature.onboarding.presentation.AramSplashScreen
 import com.aram.feature.onboarding.presentation.DemoCredentials
 import com.aram.feature.onboarding.presentation.EntryRoute
@@ -60,6 +63,7 @@ import kotlinx.coroutines.launch
 
 private const val ADD_TRANSACTION_ROUTE = "add-transaction"
 private const val EDIT_TRANSACTION_ROUTE = "transaction/{$TRANSACTION_ID_ARG}"
+private const val GOALS_ROUTE = "goals"
 private const val SPLASH_MILLIS = 650L
 
 @Composable
@@ -153,9 +157,10 @@ private fun MainScaffold(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
     val isAddRoute = currentDestination?.route == ADD_TRANSACTION_ROUTE
-    val isSheetRoute = isAddRoute || currentDestination?.route == EDIT_TRANSACTION_ROUTE ||
+    val hideChrome = isAddRoute || currentDestination?.route == EDIT_TRANSACTION_ROUTE ||
         currentDestination?.route == GOAL_EDITOR_ROUTE ||
-        currentDestination?.route == CONTRIBUTE_ROUTE
+        currentDestination?.route == CONTRIBUTE_ROUTE ||
+        currentDestination?.route == GOALS_ROUTE
     val currentTab = MainTab.entries.firstOrNull { tab ->
         currentDestination?.hierarchy?.any { it.route == tab.route } == true
     } ?: MainTab.Home
@@ -182,7 +187,7 @@ private fun MainScaffold(
                 }
             },
             bottomBar = {
-                if (!isSheetRoute) {
+                if (!hideChrome) {
                     Box(Modifier.navigationBarsPadding()) {
                         AramBottomBar(
                             tabs = tabs,
@@ -193,7 +198,7 @@ private fun MainScaffold(
                 }
             },
             floatingActionButton = {
-                if ((currentTab == MainTab.Home || currentTab == MainTab.Activity) && !isSheetRoute) {
+                if ((currentTab == MainTab.Home || currentTab == MainTab.Activity) && !hideChrome) {
                     AramFab(
                         onClick = { navController.navigate(ADD_TRANSACTION_ROUTE) },
                         contentDescription = "Add transaction",
@@ -212,6 +217,7 @@ private fun MainScaffold(
                         onSeeAll = { navigateTo(MainTab.Activity) },
                         onExplainSafeToSpend = {},
                         onAddTransaction = { navController.navigate(ADD_TRANSACTION_ROUTE) },
+                        onOpenGoals = { navController.navigate(GOALS_ROUTE) },
                     )
                 }
                 composable(MainTab.Activity.route) {
@@ -296,6 +302,13 @@ private fun MainScaffold(
                                 }
                             }
                         },
+                    )
+                }
+                composable(GOALS_ROUTE) {
+                    GoalsRoute(
+                        onBack = { navController.popBackStack() },
+                        onCreateGoal = { navController.navigate(goalEditorRoute()) },
+                        onAddMoney = { id -> navController.navigate(contributeRoute(id)) },
                     )
                 }
                 composable(
