@@ -11,6 +11,7 @@ fun SettingsRoute(
     displayName: String,
     onSignOut: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenNotifications: () -> Unit = {},
     showDebugActions: Boolean = false,
     debugScenarios: List<DebugScenarioOption> = emptyList(),
     activeDebugScenarioId: String? = null,
@@ -21,6 +22,7 @@ fun SettingsRoute(
     SettingsScreen(
         displayName = displayName,
         onSignOut = onSignOut,
+        onOpenNotifications = onOpenNotifications,
         showDebugActions = showDebugActions,
         debugScenarios = debugScenarios,
         activeDebugScenarioId = activeDebugScenarioId,

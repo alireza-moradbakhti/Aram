@@ -216,6 +216,7 @@ dependencies {
     implementation(project(":feature:budgets"))
     implementation(project(":feature:goals"))
     implementation(project(":feature:settings"))
+    implementation(project(":feature:notifications"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

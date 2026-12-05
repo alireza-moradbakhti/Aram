@@ -69,6 +69,7 @@ fun SettingsScreen(
     onSignOut: () -> Unit,
     syncStatus: SyncStatusUi = SyncStatusUi(),
     onSyncNow: () -> Unit = {},
+    onOpenNotifications: () -> Unit = {},
     showDebugActions: Boolean = false,
     debugScenarios: List<DebugScenarioOption> = emptyList(),
     activeDebugScenarioId: String? = null,
@@ -182,8 +183,8 @@ fun SettingsScreen(
                 icon = AramIcons.notifications,
                 title = "Notifications",
                 subtitle = "Budgets, goals, weekly recap",
-                trailingText = "All",
-                onClick = { toast(context, "Notification settings (demo)") },
+                trailingText = "Inbox",
+                onClick = onOpenNotifications,
             )
         }
 

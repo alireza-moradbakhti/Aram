@@ -38,10 +38,12 @@ import com.aram.core.designsystem.component.AramToast
 import com.aram.core.designsystem.component.ErrorState
 import com.aram.core.designsystem.icon.AramIcons
 import com.aram.core.designsystem.state.UiState
+import com.aram.core.model.NotificationTarget
 import com.aram.core.model.UserProfile
 import com.aram.core.network.mock.MockScenario
 import com.aram.feature.budgets.presentation.BudgetsRoute
 import com.aram.feature.dashboard.presentation.DashboardRoute
+import com.aram.feature.notifications.presentation.NotificationsRoute
 import com.aram.feature.onboarding.presentation.AramSplashScreen
 import com.aram.feature.onboarding.presentation.DemoCredentials
 import com.aram.feature.onboarding.presentation.EntryRoute
@@ -55,6 +57,7 @@ import kotlinx.coroutines.launch
 
 private const val ADD_TRANSACTION_ROUTE = "add-transaction"
 private const val EDIT_TRANSACTION_ROUTE = "transaction/{$TRANSACTION_ID_ARG}"
+private const val NOTIFICATIONS_ROUTE = "notifications"
 private const val SPLASH_MILLIS = 650L
 
 @Composable
@@ -149,6 +152,7 @@ private fun MainScaffold(
     val currentDestination = backStackEntry?.destination
     val isAddRoute = currentDestination?.route == ADD_TRANSACTION_ROUTE
     val isSheetRoute = isAddRoute || currentDestination?.route == EDIT_TRANSACTION_ROUTE
+    val isNotificationsRoute = currentDestination?.route == NOTIFICATIONS_ROUTE
     val currentTab = MainTab.entries.firstOrNull { tab ->
         currentDestination?.hierarchy?.any { it.route == tab.route } == true
     } ?: MainTab.Home
@@ -186,7 +190,9 @@ private fun MainScaffold(
                 }
             },
             floatingActionButton = {
-                if ((currentTab == MainTab.Home || currentTab == MainTab.Activity) && !isSheetRoute) {
+                if ((currentTab == MainTab.Home || currentTab == MainTab.Activity) &&
+                    !isSheetRoute && !isNotificationsRoute
+                ) {
                     AramFab(
                         onClick = { navController.navigate(ADD_TRANSACTION_ROUTE) },
                         contentDescription = "Add transaction",
@@ -205,6 +211,7 @@ private fun MainScaffold(
                         onSeeAll = { navigateTo(MainTab.Activity) },
                         onExplainSafeToSpend = {},
                         onAddTransaction = { navController.navigate(ADD_TRANSACTION_ROUTE) },
+                        onOpenNotifications = { navController.navigate(NOTIFICATIONS_ROUTE) },
                     )
                 }
                 composable(MainTab.Activity.route) {
@@ -231,6 +238,8 @@ private fun MainScaffold(
                 composable(MainTab.Profile.route) {
                     SettingsRoute(
                         displayName = profile.displayName,
+                        onSignOut = onSignOut,
+                        onOpenNotifications = { navController.navigate(NOTIFICATIONS_ROUTE) },
                         showDebugActions = showDebugActions,
                         debugScenarios = if (debugScenario == null) {
                             emptyList()
@@ -249,7 +258,24 @@ private fun MainScaffold(
                                 .firstOrNull { it.name == id }
                                 ?.let(onSelectDebugScenario)
                         },
-                        onSignOut = onSignOut,
+                    )
+                }
+                composable(NOTIFICATIONS_ROUTE) {
+                    NotificationsRoute(
+                        onBack = { navController.popBackStack() },
+                        onOpenTarget = { target ->
+                            navController.popBackStack()
+                            navigateTo(
+                                when (target) {
+                                    NotificationTarget.BUDGETS -> MainTab.Budgets
+                                    NotificationTarget.ACTIVITY -> MainTab.Activity
+                                },
+                            )
+                        },
+                        onManageQuietHours = {
+                            navController.popBackStack()
+                            navigateTo(MainTab.Profile)
+                        },
                     )
                 }
                 composable(ADD_TRANSACTION_ROUTE) {
