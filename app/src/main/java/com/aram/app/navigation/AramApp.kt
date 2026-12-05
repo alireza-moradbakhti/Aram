@@ -40,6 +40,9 @@ import com.aram.core.designsystem.icon.AramIcons
 import com.aram.core.designsystem.state.UiState
 import com.aram.core.model.UserProfile
 import com.aram.core.network.mock.MockScenario
+import com.aram.feature.budgets.presentation.BUDGET_ID_ARG
+import com.aram.feature.budgets.presentation.BUDGET_MONTH_ARG
+import com.aram.feature.budgets.presentation.BudgetEditorRoute
 import com.aram.feature.budgets.presentation.BudgetsRoute
 import com.aram.feature.dashboard.presentation.DashboardRoute
 import com.aram.feature.onboarding.presentation.AramSplashScreen
@@ -50,12 +53,19 @@ import com.aram.feature.settings.presentation.SettingsRoute
 import com.aram.feature.transactions.presentation.AddTransactionRoute
 import com.aram.feature.transactions.presentation.TRANSACTION_ID_ARG
 import com.aram.feature.transactions.presentation.TransactionsRoute
+import java.time.YearMonth
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private const val ADD_TRANSACTION_ROUTE = "add-transaction"
 private const val EDIT_TRANSACTION_ROUTE = "transaction/{$TRANSACTION_ID_ARG}"
+private const val BUDGET_EDITOR_ROUTE = "budget-editor?month={$BUDGET_MONTH_ARG}&budgetId={$BUDGET_ID_ARG}"
 private const val SPLASH_MILLIS = 650L
+
+private fun budgetEditorRoute(month: YearMonth, budgetId: String? = null): String {
+    val base = "budget-editor?month=$month"
+    return if (budgetId == null) base else "$base&budgetId=$budgetId"
+}
 
 @Composable
 fun AramApp(
@@ -148,7 +158,10 @@ private fun MainScaffold(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
     val isAddRoute = currentDestination?.route == ADD_TRANSACTION_ROUTE
-    val isSheetRoute = isAddRoute || currentDestination?.route == EDIT_TRANSACTION_ROUTE
+    val isBudgetEditorRoute = currentDestination?.route == BUDGET_EDITOR_ROUTE
+    val isSheetRoute = isAddRoute ||
+        isBudgetEditorRoute ||
+        currentDestination?.route == EDIT_TRANSACTION_ROUTE
     val currentTab = MainTab.entries.firstOrNull { tab ->
         currentDestination?.hierarchy?.any { it.route == tab.route } == true
     } ?: MainTab.Home
@@ -217,11 +230,11 @@ private fun MainScaffold(
                 }
                 composable(MainTab.Budgets.route) {
                     BudgetsRoute(
-                        onCreateBudget = {
-                            scope.launch { snackbarHostState.showSnackbar("Budget editor coming soon") }
+                        onCreateBudget = { month ->
+                            navController.navigate(budgetEditorRoute(month))
                         },
-                        onOpenBudget = {
-                            scope.launch { snackbarHostState.showSnackbar("Budget editor coming soon") }
+                        onOpenBudget = { id, month ->
+                            navController.navigate(budgetEditorRoute(month, id))
                         },
                         onOpenSettings = {
                             scope.launch { snackbarHostState.showSnackbar("Budget settings coming soon") }
@@ -250,6 +263,36 @@ private fun MainScaffold(
                                 ?.let(onSelectDebugScenario)
                         },
                         onSignOut = onSignOut,
+                    )
+                }
+                composable(
+                    route = BUDGET_EDITOR_ROUTE,
+                    arguments = listOf(
+                        navArgument(BUDGET_MONTH_ARG) {
+                            type = NavType.StringType
+                            defaultValue = YearMonth.now().toString()
+                        },
+                        navArgument(BUDGET_ID_ARG) {
+                            type = NavType.StringType
+                            nullable = true
+                            defaultValue = null
+                        },
+                    ),
+                ) {
+                    BudgetEditorRoute(
+                        onClose = { navController.popBackStack() },
+                        onSaved = { editing ->
+                            navController.popBackStack()
+                            scope.launch {
+                                snackbarHostState.showSnackbar(
+                                    if (editing) "Budget updated" else "Budget created",
+                                )
+                            }
+                        },
+                        onDeleted = {
+                            navController.popBackStack()
+                            scope.launch { snackbarHostState.showSnackbar("Budget deleted") }
+                        },
                     )
                 }
                 composable(ADD_TRANSACTION_ROUTE) {

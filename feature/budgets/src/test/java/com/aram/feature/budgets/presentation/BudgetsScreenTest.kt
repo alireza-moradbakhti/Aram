@@ -146,7 +146,7 @@ class BudgetsScreenTest {
     @androidx.compose.runtime.Composable
     private fun Host(
         state: BudgetsUiState,
-        onCreateBudget: () -> Unit = {},
+        onCreateBudget: (YearMonth) -> Unit = {},
         onPreviousMonth: () -> Unit = {},
         onNextMonth: () -> Unit = {},
         onCurrentMonth: () -> Unit = {},
