@@ -76,6 +76,8 @@
   (APK SHA-256 `bfb514fa…66b66`).
 - Fallback: `CASHMAN_KEYSTORE_PATH=<missing> ./gradlew :app:signingReport` →
   `Variant: prodRelease` / `Config: debug` (debug keystore) — CI preview path.
+  Re-verified in a clean worktree at `1d4e447` with no `.env` and no
+  `local.properties`: `prodRelease` → `Config: debug`, alias `AndroidDebugKey`.
 - Store assets re-rendered after rename: 5 screenshots 1080×1920, feature
   graphic 1024×500 (Persian lockup removed).
 - Device: `adb devices` empty → all device checks marked unavailable.
