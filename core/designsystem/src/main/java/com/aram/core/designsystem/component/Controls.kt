@@ -32,6 +32,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.aram.core.designsystem.AramTextStyles
@@ -181,10 +185,10 @@ fun AramChip(
     val colors = MaterialTheme.aramColors
     val (content, background, border) = when (tone) {
         AramChipTone.Neutral -> Triple(colors.textDim, colors.surface1, colors.border)
-        AramChipTone.Positive -> Triple(colors.primaryHi, colors.successSoft, Color(0x470E9F6E))
-        AramChipTone.Warning -> Triple(colors.secondaryHi, colors.warningSoft, Color(0x4DD97706))
-        AramChipTone.Info -> Triple(colors.tertiaryHi, colors.infoSoft, Color(0x4D2563EB))
-        AramChipTone.Danger -> Triple(colors.danger, colors.dangerSoft, Color(0x3DFFB4AB))
+        AramChipTone.Positive -> Triple(colors.primaryHi, colors.successSoft, colors.successBorder)
+        AramChipTone.Warning -> Triple(colors.secondaryHi, colors.warningSoft, colors.warningBorder)
+        AramChipTone.Info -> Triple(colors.tertiaryHi, colors.infoSoft, colors.infoBorder)
+        AramChipTone.Danger -> Triple(colors.danger, colors.dangerSoft, colors.dangerBorder)
     }
     Box(
         modifier = modifier
@@ -199,32 +203,47 @@ fun AramChip(
     }
 }
 
-enum class AramBarTone { Positive, Warning, Danger }
+enum class ProgressTone { Positive, Warning, Danger }
 
+/**
+ * Theme-tinted progress rail. Always exposes [ProgressBarRangeInfo] so TalkBack
+ * announces the value; pass [contentDescription] when the bar itself is the
+ * only label.
+ */
 @Composable
-fun AramBar(
+fun ProgressBar(
     progress: Float,
     modifier: Modifier = Modifier,
-    tone: AramBarTone = AramBarTone.Positive,
+    tone: ProgressTone = ProgressTone.Positive,
     height: Int = 8,
+    contentDescription: String? = null,
 ) {
     val colors = MaterialTheme.aramColors
+    val clamped = progress.coerceIn(0f, 1f)
     val brush = when (tone) {
-        AramBarTone.Positive -> Brush.horizontalGradient(listOf(Color(0xFF19B983), colors.chartEnd))
-        AramBarTone.Warning -> Brush.horizontalGradient(listOf(Color(0xFFF59E0B), MaterialTheme.colorScheme.secondary))
-        AramBarTone.Danger -> Brush.horizontalGradient(listOf(Color(0xFFF87171), Color(0xFFDC2626)))
+        ProgressTone.Positive -> Brush.horizontalGradient(listOf(colors.chartStart, colors.chartEnd))
+        ProgressTone.Warning -> Brush.horizontalGradient(
+            listOf(colors.warningBarStart, colors.warningBarEnd),
+        )
+        ProgressTone.Danger -> Brush.horizontalGradient(
+            listOf(colors.dangerBarStart, colors.dangerBarEnd),
+        )
     }
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(height.dp)
             .clip(CircleShape)
-            .background(colors.surface2),
+            .background(colors.surface2)
+            .semantics {
+                progressBarRangeInfo = ProgressBarRangeInfo(clamped, 0f..1f)
+                if (contentDescription != null) this.contentDescription = contentDescription
+            },
     ) {
         Box(
             modifier = Modifier
                 .fillMaxHeight()
-                .fillMaxWidth(progress.coerceIn(0f, 1f))
+                .fillMaxWidth(clamped)
                 .clip(CircleShape)
                 .background(brush),
         )
@@ -311,9 +330,10 @@ fun AramSegmented(
 }
 
 @Composable
-fun AramSectionHeader(
+fun SectionHeader(
     title: String,
     modifier: Modifier = Modifier,
+    subtitle: String? = null,
     action: String? = null,
     onAction: (() -> Unit)? = null,
 ) {
@@ -325,13 +345,26 @@ fun AramSectionHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text = title, style = MaterialTheme.typography.titleMedium)
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.weight(1f, fill = false),
+        )
+        if (subtitle != null) {
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.labelSmall,
+                color = colors.textFaint,
+                modifier = Modifier.padding(start = 8.dp),
+            )
+        }
         if (action != null) {
             Text(
                 text = action,
                 style = MaterialTheme.typography.labelMedium,
                 color = colors.primaryHi,
                 modifier = Modifier
+                    .padding(start = 8.dp)
                     .clip(RoundedCornerShape(8.dp))
                     .clickable(enabled = onAction != null) { onAction?.invoke() }
                     .padding(horizontal = 4.dp, vertical = 6.dp),

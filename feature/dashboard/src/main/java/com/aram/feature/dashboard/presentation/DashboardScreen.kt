@@ -63,16 +63,17 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aram.core.designsystem.AramTextStyles
 import com.aram.core.designsystem.AramTheme
 import com.aram.core.designsystem.aramColors
-import com.aram.core.designsystem.component.AramBar
-import com.aram.core.designsystem.component.AramBarTone
+import com.aram.core.designsystem.component.AmountText
 import com.aram.core.designsystem.component.AramChip
 import com.aram.core.designsystem.component.AramChipTone
 import com.aram.core.designsystem.component.AramIconButton
 import com.aram.core.designsystem.component.AramPrimaryButton
 import com.aram.core.designsystem.component.AramRing
-import com.aram.core.designsystem.component.AramSectionHeader
 import com.aram.core.designsystem.component.GlassCard
 import com.aram.core.designsystem.component.MoneyLabel
+import com.aram.core.designsystem.component.ProgressBar
+import com.aram.core.designsystem.component.ProgressTone
+import com.aram.core.designsystem.component.SectionHeader
 import com.aram.core.designsystem.icon.AramIcons
 import com.aram.core.designsystem.text.formatMinor
 import com.aram.core.designsystem.text.formatSignedMinor
@@ -216,14 +217,18 @@ private fun DashboardContent(
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             StatTile(
                 label = "This month",
-                value = formatMinor(spent.amountMinor, fractionDigits),
+                amountMinor = spent.amountMinor,
+                currencyCode = currency.isoCode,
+                fractionDigits = fractionDigits,
                 delta = spentDelta,
                 deltaUp = state.previousSpent == null || spent <= state.previousSpent,
                 modifier = Modifier.weight(1f),
             )
             StatTile(
                 label = "Saved",
-                value = formatMinor(saved.amountMinor, fractionDigits),
+                amountMinor = saved.amountMinor,
+                currencyCode = currency.isoCode,
+                fractionDigits = fractionDigits,
                 delta = savedDelta,
                 deltaUp = (savedDelta?.startsWith("\u2212") != true),
                 modifier = Modifier.weight(1f),
@@ -244,7 +249,7 @@ private fun DashboardContent(
             ActionTile(AramIcons.target, "Goal", Modifier.weight(1f), onClick = onOpenGoals)
         }
 
-        AramSectionHeader(
+        SectionHeader(
             title = "Budgets",
             action = "See all",
             onAction = onSeeAll,
@@ -268,12 +273,12 @@ private fun DashboardContent(
                     }
                     Spacer(Modifier.height(8.dp))
                     BudgetLine(label = "Groceries", value = "4,120,000 / 6,000,000")
-                    AramBar(progress = 0.68f, height = 8, modifier = Modifier.padding(top = 6.dp))
+                    ProgressBar(progress = 0.68f, height = 8, modifier = Modifier.padding(top = 6.dp))
                     Spacer(Modifier.height(10.dp))
                     BudgetLine(label = "Dining out", value = "1,760,000 / 2,000,000")
-                    AramBar(
+                    ProgressBar(
                         progress = 0.88f,
-                        tone = AramBarTone.Warning,
+                        tone = ProgressTone.Warning,
                         height = 8,
                         modifier = Modifier.padding(top = 6.dp),
                     )
@@ -281,7 +286,7 @@ private fun DashboardContent(
             }
         }
 
-        AramSectionHeader(title = "Recent", action = "See all", onAction = onSeeAll)
+        SectionHeader(title = "Recent", action = "See all", onAction = onSeeAll)
 
         GlassCard(
             shape = RoundedCornerShape(22.dp),
@@ -619,8 +624,8 @@ private fun TrendChart(buckets: List<MonthBucket>) {
         label = "trend-reveal",
     )
     val maxAmount = buckets.maxOf { maxOf(it.incomeMinor, it.expenseMinor) }.coerceAtLeast(1L)
-    val incomeBrush = Brush.verticalGradient(listOf(Color(0xF22FD39A), Color(0x730E9F6E)))
-    val expenseBrush = Brush.verticalGradient(listOf(Color(0xFFFFB95C), Color(0x80D97706)))
+    val incomeBrush = Brush.verticalGradient(listOf(colors.incomeBarStart, colors.incomeBarEnd))
+    val expenseBrush = Brush.verticalGradient(listOf(colors.expenseBarStart, colors.expenseBarEnd))
 
     Column(Modifier.fillMaxWidth()) {
         Canvas(
@@ -808,12 +813,9 @@ private fun SkeletonBlock(
 private fun Modifier.shimmerBand(): Modifier {
     // Keyed to the theme, not the system setting: AramTheme can force either
     // scheme (settings override, previews, screenshot tests).
+    val colors = MaterialTheme.aramColors
     val darkTheme = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val highlight = if (darkTheme) {
-        Color.White.copy(alpha = 0.09f)
-    } else {
-        Color.Black.copy(alpha = 0.045f)
-    }
+    val highlight = if (darkTheme) colors.shimmerDark else colors.shimmerLight
     val transition = rememberInfiniteTransition(label = "shimmer")
     val progress by transition.animateFloat(
         initialValue = 0f,
@@ -871,17 +873,17 @@ private fun SafeToSpendHero(
                     listOf(colors.heroStart, colors.heroMid, colors.heroEnd, colors.heroDeep),
                 ),
             )
-            .border(1.dp, Color(0x33FFFFFF), shape)
+            .border(1.dp, colors.heroBorder, shape)
             .drawBehind {
                 drawRect(
                     Brush.radialGradient(
-                        colorStops = arrayOf(0f to Color(0x6BFFFFFF), 0.46f to Color.Transparent),
+                        colorStops = arrayOf(0f to colors.heroGlow, 0.46f to Color.Transparent),
                         center = Offset(size.width * 0.08f, 0f),
                         radius = size.width * 1.2f,
                     ),
                 )
                 drawCircle(
-                    color = Color(0x17FFFFFF),
+                    color = colors.heroRing,
                     radius = 95.dp.toPx(),
                     center = Offset(size.width - 49.dp.toPx(), 49.dp.toPx()),
                     style = Stroke(width = 26.dp.toPx()),
@@ -900,7 +902,7 @@ private fun SafeToSpendHero(
                 Text(
                     text = "Safe to spend",
                     style = MaterialTheme.typography.labelLarge,
-                    color = Color(0xDBFFFFFF),
+                    color = colors.heroOnDim,
                 )
                 HeroPill(
                     text = if (onTrack) "On track" else "At limit",
@@ -912,14 +914,14 @@ private fun SafeToSpendHero(
                 Text(
                     text = formatMinor(total.amountMinor, fractionDigits),
                     style = AramTextStyles.heroAmount,
-                    color = Color.White,
+                    color = colors.heroOn,
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
                     text = total.currency.isoCode,
                     style = MaterialTheme.typography.labelMedium,
                     letterSpacing = 1.sp,
-                    color = Color(0xCCFFFFFF),
+                    color = colors.heroOnFaint,
                     modifier = Modifier.padding(bottom = 8.dp),
                 )
             }
@@ -928,7 +930,7 @@ private fun SafeToSpendHero(
                 text = "\u2248 ${formatMinor(daily.amountMinor, fractionDigits)} a day for the next " +
                     if (daysRemaining == 1) "day" else "$daysRemaining days",
                 style = MaterialTheme.typography.bodySmall,
-                color = Color(0xD1FFFFFF),
+                color = colors.heroOnMuted,
             )
             Spacer(Modifier.height(20.dp))
             Row(
@@ -942,7 +944,7 @@ private fun SafeToSpendHero(
                 Text(
                     text = if (daysRemaining == 1) "1 day left" else "$daysRemaining days left",
                     style = MaterialTheme.typography.labelMedium,
-                    color = Color(0xE6FFFFFF),
+                    color = colors.heroOnSubtle,
                 )
             }
         }
@@ -954,12 +956,13 @@ private fun HeroPill(
     text: String,
     icon: ImageVector? = null,
 ) {
+    val colors = MaterialTheme.aramColors
     Row(
         modifier = Modifier
             .height(30.dp)
             .clip(CircleShape)
-            .background(Color(0x29FFFFFF))
-            .border(1.dp, Color(0x42FFFFFF), CircleShape)
+            .background(colors.heroPill)
+            .border(1.dp, colors.heroPillBorder, CircleShape)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -967,19 +970,21 @@ private fun HeroPill(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = Color.White,
+                tint = colors.heroOn,
                 modifier = Modifier.size(14.dp),
             )
             Spacer(Modifier.width(6.dp))
         }
-        Text(text = text, style = MaterialTheme.typography.labelMedium, color = Color.White)
+        Text(text = text, style = MaterialTheme.typography.labelMedium, color = colors.heroOn)
     }
 }
 
 @Composable
 private fun StatTile(
     label: String,
-    value: String,
+    amountMinor: Long,
+    currencyCode: String,
+    fractionDigits: Int,
     delta: String?,
     deltaUp: Boolean,
     modifier: Modifier = Modifier,
@@ -999,7 +1004,12 @@ private fun StatTile(
             color = colors.textFaint,
         )
         Spacer(Modifier.height(6.dp))
-        Text(text = value, style = AramTextStyles.statValue)
+        AmountText(
+            amountMinor = amountMinor,
+            currencyCode = currencyCode,
+            fractionDigits = fractionDigits,
+            style = AramTextStyles.statValue,
+        )
         if (delta != null) {
             Spacer(Modifier.height(4.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -1212,9 +1222,13 @@ private fun WeekChart() {
                         .clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 3.dp, bottomEnd = 3.dp))
                         .background(
                             if (isToday) {
-                                Brush.verticalGradient(listOf(Color(0xFFFFB95C), Color(0x80D97706)))
+                                Brush.verticalGradient(
+                                    listOf(colors.expenseBarStart, colors.expenseBarEnd),
+                                )
                             } else {
-                                Brush.verticalGradient(listOf(Color(0xF22FD39A), Color(0x730E9F6E)))
+                                Brush.verticalGradient(
+                                    listOf(colors.incomeBarStart, colors.incomeBarEnd),
+                                )
                             },
                         ),
                 )

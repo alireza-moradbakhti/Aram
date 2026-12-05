@@ -30,7 +30,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -39,17 +38,18 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aram.core.designsystem.AramTextStyles
 import com.aram.core.designsystem.aramColors
+import com.aram.core.designsystem.component.AmountText
 import com.aram.core.designsystem.component.AramAppBar
-import com.aram.core.designsystem.component.AramBar
-import com.aram.core.designsystem.component.AramBarTone
 import com.aram.core.designsystem.component.AramChip
 import com.aram.core.designsystem.component.AramChipTone
 import com.aram.core.designsystem.component.AramIconButton
 import com.aram.core.designsystem.component.AramMonthNav
 import com.aram.core.designsystem.component.AramPrimaryButton
 import com.aram.core.designsystem.component.GlassCard
+import com.aram.core.designsystem.component.ProgressBar
+import com.aram.core.designsystem.component.ProgressTone
+import com.aram.core.designsystem.component.SectionHeader
 import com.aram.core.designsystem.icon.AramIcons
-import com.aram.core.designsystem.text.formatAmount
 import com.aram.core.designsystem.text.formatMinor
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -136,20 +136,10 @@ private fun BudgetsContent(
     val fractionDigits = state.fractionDigits
     TotalBudgetCard(state = state, fractionDigits = fractionDigits)
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 24.dp, bottom = 12.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(text = "Categories", style = MaterialTheme.typography.titleMedium)
-        Text(
-            text = "${state.rows.size} active",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.aramColors.textFaint,
-        )
-    }
+    SectionHeader(
+        title = "Categories",
+        subtitle = "${state.rows.size} active",
+    )
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         state.rows.forEach { row ->
@@ -208,21 +198,14 @@ private fun TotalBudgetCard(state: BudgetsUiState, fractionDigits: Int) {
             )
             AramChip(text = chipText, tone = chipTone)
         }
-        Row(
+        AmountText(
+            amountMinor = state.totalLimitMinor,
+            currencyCode = state.currencyCode,
+            fractionDigits = fractionDigits,
+            style = AramTextStyles.heroAmountCompact,
+            showCurrency = true,
             modifier = Modifier.padding(top = 12.dp),
-            verticalAlignment = Alignment.Bottom,
-        ) {
-            Text(
-                text = formatAmount(state.totalLimitMinor),
-                style = AramTextStyles.heroAmountCompact,
-            )
-            Text(
-                text = state.currencyCode,
-                style = MaterialTheme.typography.labelSmall,
-                color = colors.textFaint,
-                modifier = Modifier.padding(start = 6.dp, bottom = 4.dp),
-            )
-        }
+        )
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -232,12 +215,12 @@ private fun TotalBudgetCard(state: BudgetsUiState, fractionDigits: Int) {
             MoneyLine(text = "$spent spent")
             MoneyLine(text = "$left left")
         }
-        BudgetBar(
-            fraction = state.totalFraction,
+        ProgressBar(
+            progress = state.totalFraction,
             tone = when (state.status) {
-                BudgetStatus.ON_TRACK -> AramBarTone.Positive
-                BudgetStatus.NEAR_LIMIT -> AramBarTone.Warning
-                BudgetStatus.OVER -> AramBarTone.Danger
+                BudgetStatus.ON_TRACK -> ProgressTone.Positive
+                BudgetStatus.NEAR_LIMIT -> ProgressTone.Warning
+                BudgetStatus.OVER -> ProgressTone.Danger
             },
             height = 10,
             modifier = Modifier
@@ -268,9 +251,9 @@ private fun TotalBudgetCard(state: BudgetsUiState, fractionDigits: Int) {
 private fun BudgetRow(item: BudgetRowUi, onClick: () -> Unit) {
     val colors = MaterialTheme.aramColors
     val (iconTint, iconBackground, iconBorder) = when (item.tone) {
-        BudgetRowTone.OK -> Triple(colors.primaryHi, colors.successSoft, Color(0x420E9F6E))
-        BudgetRowTone.NEAR_LIMIT -> Triple(colors.secondaryHi, colors.warningSoft, Color(0x47D97706))
-        BudgetRowTone.OVER -> Triple(colors.danger, colors.dangerSoft, Color(0x3DFFB4AB))
+        BudgetRowTone.OK -> Triple(colors.primaryHi, colors.successSoft, colors.successBorder)
+        BudgetRowTone.NEAR_LIMIT -> Triple(colors.secondaryHi, colors.warningSoft, colors.warningBorder)
+        BudgetRowTone.OVER -> Triple(colors.danger, colors.dangerSoft, colors.dangerBorder)
     }
     val spent = formatMinor(item.spentMinor, item.fractionDigits)
     val limit = formatMinor(item.limitMinor, item.fractionDigits)
@@ -320,12 +303,12 @@ private fun BudgetRow(item: BudgetRowUi, onClick: () -> Unit) {
                         color = colors.textFaint,
                     )
                 }
-                BudgetBar(
-                    fraction = item.fraction,
+                ProgressBar(
+                    progress = item.fraction,
                     tone = when (item.tone) {
-                        BudgetRowTone.OK -> AramBarTone.Positive
-                        BudgetRowTone.NEAR_LIMIT -> AramBarTone.Warning
-                        BudgetRowTone.OVER -> AramBarTone.Danger
+                        BudgetRowTone.OK -> ProgressTone.Positive
+                        BudgetRowTone.NEAR_LIMIT -> ProgressTone.Warning
+                        BudgetRowTone.OVER -> ProgressTone.Danger
                     },
                     height = 6,
                     modifier = Modifier
@@ -362,25 +345,6 @@ private fun BudgetRow(item: BudgetRowUi, onClick: () -> Unit) {
             }
         }
     }
-}
-
-/** Progress semantics belong on the bar so TalkBack reads a value, not just a hue. */
-@Composable
-private fun BudgetBar(
-    fraction: Float,
-    tone: AramBarTone,
-    height: Int,
-    modifier: Modifier = Modifier,
-) {
-    AramBar(
-        progress = fraction,
-        tone = tone,
-        height = height,
-        modifier = modifier.semantics {
-            progressBarRangeInfo =
-                androidx.compose.ui.semantics.ProgressBarRangeInfo(fraction, 0f..1f)
-        },
-    )
 }
 
 @Composable
