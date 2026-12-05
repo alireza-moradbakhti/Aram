@@ -9,20 +9,20 @@
 
 ## Relevant code
 
-- `core/network/src/main/kotlin/com/aram/core/network/`
-  - `AramJson` (snake_case, must become camelCase)
+- `core/network/src/main/kotlin/com/cashman/core/network/`
+  - `CashmanJson` (snake_case, must become camelCase)
   - `config/EndpointProvider` (`/api/v1`, must become `/api` plus the real path
     set)
   - `dto/*` (fictional resources, replaced)
   - `api/SafeApiCall` (parses `{data, meta}` / `{error}`; replaced with
     `Result<T>` + validation body)
-  - `http/AramClientPlugin` + `TokenProvider` (refresh on 401; removed)
-- `app/src/main/java/com/aram/app/di/NetworkModule` — placeholder MockEngine,
+  - `http/CashmanClientPlugin` + `TokenProvider` (refresh on 401; removed)
+- `app/src/main/java/com/cashman/app/di/NetworkModule` — placeholder MockEngine,
   replaced by `MockApiEngine`.
 - `app/build.gradle.kts` — API matrix already forces alpha=mock and forbids
   mock in release; reused unchanged.
 - Backend source of truth: `C:\Users\AshenOne\Desktop\Project\Root\Aram-Api`
-  (`Contracts/AramContracts.cs`, `Features/*`.
+  (`Contracts/CashmanContracts.cs`, `Features/*`.
 
 ## Conventions
 

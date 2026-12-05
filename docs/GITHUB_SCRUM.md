@@ -1,4 +1,4 @@
-# Working the Aram board (GitHub Scrum guide)
+# Working the Cash-man board (GitHub Scrum guide)
 
 How to see the backlog, the active sprint, and story points — and how to run a
 two-week sprint on GitHub Projects. Board:
@@ -81,7 +81,7 @@ post-MVP backlog instead of stretching every sprint.
 
 ### Online behavior in every device pass
 
-Alpha runs against the mock API (`ARAM_API_MODE=mock`); beta/prod run against the
+Alpha runs against the mock API (`CASHMAN_API_MODE=mock`); beta/prod run against the
 real backend. For any screen that reads or writes data, the device script must
 include:
 
@@ -193,10 +193,10 @@ If a branch is not merged, leave it alone — cleanup is for merged work only.
 GH="C:/Program Files/GitHub CLI/gh.exe"   # or just gh if on PATH
 
 # my open work
-"$GH" issue list --repo alireza-moradbakhti/Aram --assignee @me --state open
+"$GH" issue list --repo alireza-moradbakhti/Cash-man --assignee @me --state open
 
 # find an issue by key
-"$GH" issue list --repo alireza-moradbakhti/Aram --search "AR-005 in:title" \
+"$GH" issue list --repo alireza-moradbakhti/Cash-man --search "AR-005 in:title" \
   --json number,title,url
 
 # everything on the board with fields
@@ -207,7 +207,7 @@ GH="C:/Program Files/GitHub CLI/gh.exe"   # or just gh if on PATH
   --field Status --value "In Progress"
 
 # leave a trace
-"$GH" issue comment <number> --repo alireza-moradbakhti/Aram --body-file <file>
+"$GH" issue comment <number> --repo alireza-moradbakhti/Cash-man --body-file <file>
 ```
 
 Gotchas:

@@ -1,6 +1,6 @@
 # AR-010 · Search and filter transactions
 
-- Issue: https://github.com/alireza-moradbakhti/Aram/issues/11
+- Issue: https://github.com/alireza-moradbakhti/Cash-man/issues/11
 - Phase / Sprint: Phase 1 · Transactions core / Sprint 2
 - Estimate: 5 pts · P1
 - Branch: `feat/AR-010-search-filter` (from `dev` @ `58277b5`)
@@ -73,7 +73,7 @@ UI (design tokens from `Designs/Aram`):
 - Filter sheet: `ModalBottomSheet` like the add sheet (30 dp top radius, drag
   handle), category chips in the add-sheet chip style, date presets as
   selectable rows, Reset (ghost) + Apply (primary).
-- Applied chips: `AramChip` row (date preset, chosen category) plus a "Clear all"
+- Applied chips: `CashmanChip` row (date preset, chosen category) plus a "Clear all"
   text button in the results header. The type is already visible in the scope
   segmented control directly above, so it is not duplicated as a chip; the
   filter icon carries a dot while a category/date filter is applied.

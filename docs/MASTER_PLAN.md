@@ -1,4 +1,4 @@
-# Aram — master build plan
+# Cash-man — master build plan
 
 Everything left to build, from the current skeleton to a shipped MVP, plus the
 Kotlin Multiplatform migration that comes after it. The design source is
@@ -35,7 +35,7 @@ network.
 | Conflict | Last-write-wins per row on `updated_at`; tombstones travel through sync. |
 | Auth | Email + password, JWT access (15 min) + rotating refresh token. Alpha mocks all auth and data routes by default; `beta` uses the stage API; `prodRelease` uses production. |
 | Environments | Every variant resolves the stage host except `prodRelease`, which resolves production. Both run the same contract; stage data is disposable. `ApiEnvironment` + `EndpointProvider` live in `:core:network`; hosts come from `gradle.properties`, never from Kotlin. |
-| Transport | `:core:network` with Ktor + kotlinx.serialization. `ARAM_API_MODE=mock\|remote` selects the engine in DI — features never branch on it. |
+| Transport | `:core:network` with Ktor + kotlinx.serialization. `CASHMAN_API_MODE=mock\|remote` selects the engine in DI — features never branch on it. |
 | Contract | [API_CONTRACT.md](API_CONTRACT.md) is the source of truth for endpoints, envelopes, ids, money, and sync. |
 
 ## Where we are
@@ -153,11 +153,16 @@ Exit criteria: pleasant to live with, safe to install, ready to show publicly.
 
 ## Release checklist
 
+The authoritative, step-by-step list lives in
+[`docs/RELEASE_CHECKLIST.md`](RELEASE_CHECKLIST.md) (signing setup, version bump,
+release candidates, tagging, store submission). The summary below is kept for
+historical context.
+
 1. `dev` is green in CI; every issue in the milestone is Done with a shipped comment.
-2. Point beta at the staging API (`ARAM_API_MODE=remote`, staging base URL) and
+2. Point beta at the staging API (`CASHMAN_API_MODE=remote`, staging base URL) and
    run the full device script: fresh install, partial sync, airplane mode, queued
    write, reconnect, sign-out/sign-in.
-3. Bump `aram.versionName` / `aram.versionCode`.
+3. Bump `cashman.versionName` / `cashman.versionCode`.
 4. Build `betaRelease`, install on a clean device (fresh install and upgrade over alpha).
 5. Run the release workflow by tagging `v*` from `dev`; confirm the signed
    `prodRelease` APK, the real API base URL, and the archived R8 mapping.

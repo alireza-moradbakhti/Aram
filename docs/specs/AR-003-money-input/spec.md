@@ -1,6 +1,6 @@
 # AR-003 · Build a locale-aware money input component
 
-- Issue: https://github.com/alireza-moradbakhti/Aram/issues/4
+- Issue: https://github.com/alireza-moradbakhti/Cash-man/issues/4
 - Phase / Sprint: Phase 1 · Transactions core / Sprint 1
 - Estimate: 2 pts · P1
 - Branch: `feat/AR-003-money-input`

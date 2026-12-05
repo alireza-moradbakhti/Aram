@@ -25,14 +25,14 @@
 - `@core/logging/src/main/kotlin` shows the `kotlin` source-dir convention;
   `core/common` shows the `java` convention. New module uses `kotlin/`
   (like logging).
-- `app/src/main/java/com/aram/app/di/LoggingModule.kt:20` — Hilt provider
+- `app/src/main/java/com/cashman/app/di/LoggingModule.kt:20` — Hilt provider
   pattern to follow for `NetworkModule`.
-- `app/src/main/java/com/aram/app/AramApplication.kt:13` — injection style.
+- `app/src/main/java/com/cashman/app/CashmanApplication.kt:13` — injection style.
 - `app/build.gradle.kts:78-103` — flavor matrix (`alpha`/`beta`/`prod`,
   `BUILD_STAGE`, `IS_PRE_RELEASE`); `:121-132` — per-variant output naming via
   `androidComponents.onVariants`, the place to add `API_*` fields.
-- `gradle.properties:20-22` — `aram.versionName` / `aram.versionCode`; add
-  `aram.api.stageBaseUrl` / `aram.api.prodBaseUrl` beside them.
+- `gradle.properties:20-22` — `cashman.versionName` / `cashman.versionCode`; add
+  `cashman.api.stageBaseUrl` / `cashman.api.prodBaseUrl` beside them.
 - `gradle/libs.versions.toml` — no Ktor/serialization entries yet; Kotlin
   plugin versions live under `[plugins]` (`kotlin-compose` already pulls KGP
   2.4.21 into the build classpath).
@@ -125,7 +125,7 @@ Existing: coroutines 1.11.0, JUnit 4.13.2.
 
 - `./gradlew :app:assembleAlphaDebug test -PbuildDate=20261116` — BUILD
   SUCCESSFUL; **87 unit tests, 0 failures / 0 errors** (45 in `:core:network`).
-  APK: `app/build/outputs/apk/alpha/debug/aram-alpha-debug-1-20261116.apk`
+  APK: `app/build/outputs/apk/alpha/debug/cashman-alpha-debug-1-20261116.apk`
   (16.9 MB).
 - `:core:network` suite: DTO fixtures for every resource + sync/push envelopes;
   gate matrix (offline, timeout, 400/422, 401, 403, 404, 409 + canonical row,
@@ -142,7 +142,7 @@ Existing: coroutines 1.11.0, JUnit 4.13.2.
 - Generated `BuildConfig` (verified): `alphaDebug -PapiMode=remote` →
   STAGE / REMOTE / stage host · `betaDebug` → STAGE / REMOTE / stage ·
   `prodDebug` → STAGE / REMOTE / stage · `prodRelease` → PRODUCTION / REMOTE /
-  production host · `ARAM_API_BASE_URL=http://10.0.2.2:8080` on alphaDebug →
+  production host · `CASHMAN_API_BASE_URL=http://10.0.2.2:8080` on alphaDebug →
   base URL override with `API_ALLOW_CLEARTEXT = true`.
 - Merged `alphaDebug` manifest carries `INTERNET` and
   `networkSecurityConfig="@xml/network_security_config"`; the debug overlay
@@ -159,7 +159,7 @@ Existing: coroutines 1.11.0, JUnit 4.13.2.
   `androidx.startup:startup-runtime:1.1.1 -> 1.2.0`.
 - `./gradlew :app:assembleAlphaDebug test -PbuildDate=20261116` → BUILD
   SUCCESSFUL; 87 tests, 0 failures / 0 errors (20 result files). APK
-  `aram-alpha-debug-1-20261116.apk` is 21.9 MB after the repository refresh
+  `cashman-alpha-debug-1-20261116.apk` is 21.9 MB after the repository refresh
   (the earlier 16.9 MB measurement predates it; debug dex, no functional
   change).
 - The mirror is listed last on purpose: stale Gradle metadata from the failed
@@ -180,7 +180,7 @@ Existing: coroutines 1.11.0, JUnit 4.13.2.
 
 Galaxy A53 5G (SM-A536E, Android 16), USB adb.
 
-- Installed `aram-alpha-debug-1-20261116.apk` (`:app:installAlphaDebug`, build
+- Installed `cashman-alpha-debug-1-20261116.apk` (`:app:installAlphaDebug`, build
   date 20261116) — success, twice (initial build and after the repository
   refresh).
 - Cold launch in MOCK mode: `am start -W` finished in 1331 ms; Welcome screen

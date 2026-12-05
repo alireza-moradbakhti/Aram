@@ -1,0 +1,24 @@
+Cash-man is a calm, offline-first money app for people who want to know what they can safely spend today.
+
+SAFE TO SPEND, NOT A SPREADSHEET
+Cash-man turns your income, spending, and budgets into one number: how much you can spend today without breaking the rest of your month. The hero card explains the math, so the number never feels like a black box.
+
+BUDGETS THAT STAY OUT OF THE WAY
+Set a monthly limit per category and watch a single progress line for each one. Cash-man shows what is left per day, warns you before a category runs out, and keeps over-limit categories clearly marked instead of hiding them in a report.
+
+SAVINGS GOALS WITH MOMENTUM
+Create a goal, add money whenever you can, and follow your streak. Cash-man projects the finish date from your real contribution pace and tells you whether you are on track for your target date. When a goal is fully funded, it celebrates once and moves to your completed list.
+
+ACTIVITY YOU CAN ACTUALLY READ
+Every expense, income, and transfer is grouped by day with a clear signed amount. Search and filter by category or account, edit or delete an entry, and undo a deletion if you change your mind.
+
+BUILT TO WORK OFFLINE
+Your ledger is stored on your device first, so the app opens and stays usable without a connection. Changes you make offline are queued and synced when you are back online, with a visible sync state instead of silent failure.
+
+DESIGNED FOR THE IRANIAN RIAL
+Amounts are handled in rial with grouped digits, no invented decimals, and a layout that is comfortable in both dark and light themes.
+
+PRIVACY BY DEFAULT
+No ads and no analytics SDK. Your credentials and tokens stay on your device, and the app never asks for a bank connection.
+
+Cash-man is an early release. Features grow with feedback from real users, and every update keeps your data on your own device.

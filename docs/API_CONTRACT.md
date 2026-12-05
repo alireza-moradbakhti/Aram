@@ -1,4 +1,4 @@
-# Aram API contract
+# Cash-man API contract
 
 The app is online-first: the server is the source of truth, Room is the offline
 cache, and writes are queued in an outbox when the network is unavailable.
@@ -6,6 +6,11 @@ Alpha builds run against an in-memory mock that implements this exact contract
 (and can be pointed at the stage host); beta runs against stage; production runs
 against the production API. This document is the handoff between the Android app
 and `Aram-Api` (.NET 10 / FastEndpoints).
+
+Error responses (the `error`/`meta` envelope, `error.code` catalog, status
+policy and monitoring) are specified in
+[`api/RESPONSE_CONTRACT.md`](api/RESPONSE_CONTRACT.md); this document describes
+the endpoints and their payloads.
 
 - **Base URL:** `{host}/api` — the host is chosen per build (see
   [Environments](#environments)); every path below is relative to `/api`.
@@ -32,8 +37,8 @@ Two deployments run the same contract:
 
 Example: `https://test-myendpoint/api/auth/login`.
 
-- Hosts are build configuration (`aram.api.stageBaseUrl` /
-  `aram.api.prodBaseUrl` in `gradle.properties`), never hardcoded in Kotlin.
+- Hosts are build configuration (`cashman.api.stageBaseUrl` /
+  `cashman.api.prodBaseUrl` in `gradle.properties`), never hardcoded in Kotlin.
 - The client exposes `ApiEnvironment` (`STAGE`, `PRODUCTION`) plus an
   `EndpointProvider`; API mode (`mock` / `remote`) is a separate switch, so
   alpha can run against fixtures while every remote build still knows its host.
@@ -42,7 +47,7 @@ Example: `https://test-myendpoint/api/auth/login`.
 - Stage data is disposable and may be reset at any time.
 - A `prod` release build fails configuration if it would use the mock engine or
   a non-production host. Debug builds may override the host with
-  `ARAM_API_BASE_URL`; cleartext is allowed for local servers in debug only.
+  `CASHMAN_API_BASE_URL`; cleartext is allowed for local servers in debug only.
 
 ## Response envelope
 
@@ -95,7 +100,7 @@ session locally.
   "expiresAtUtc": "2026-11-22T10:15:30Z",
   "profile": {
     "id": "…", "displayName": "Ava Bennett", "firstName": "Ava",
-    "email": "demo@aram.app", "avatarInitials": "AB", "homeCurrency": "IRR",
+    "email": "demo@cashman.app", "avatarInitials": "AB", "homeCurrency": "IRR",
     "secondaryDisplay": false, "language": "en", "appearance": "system",
     "quietHours": "", "lastSyncedAt": null,
     "stats": { "transactions": 36, "budgets": 3, "goals": 2 }
@@ -272,7 +277,7 @@ Alpha builds (`ApiMode.MOCK`) serve this contract from an in-memory store, so
 the UI behaves identically with or without a server. Deletes return
 `Result<bool>` just like the real API, and `GET /health` is bare.
 
-Seeded account: **demo@aram.app / demo1234** (Ava Bennett, IRR) with three
+Seeded account: **demo@cashman.app / demo1234** (Ava Bennett, IRR) with three
 accounts, three budgets, two goals, a welcome notification and about a month of
 transactions. `forgot-password` exposes `developmentToken:
 "mock-reset-token"`; any reset token is **not** valid in production.

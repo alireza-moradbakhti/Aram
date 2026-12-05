@@ -1,6 +1,6 @@
 # AR-045 · Entry flow — splash, welcome, onboarding, and create account
 
-- Issue: https://github.com/alireza-moradbakhti/Aram/issues/53
+- Issue: https://github.com/alireza-moradbakhti/Cash-man/issues/53
 - Phase / Sprint: Phase 1 · Transactions core / Sprint 1
 - Estimate: 5 pts · P0
 - Branch: `feat/AR-045-entry-flow`
@@ -57,13 +57,13 @@ the add-expense sheet.
     `WelcomeViewModel`.
   - `WelcomeViewModel` gains email, password, terms, validation flags, and a
     `passwordScore` helper.
-- `app/navigation/AramApp.kt`
-  - `UiState.Loading` renders `AramSplashScreen` with a short minimum display.
+- `app/navigation/CashmanApp.kt`
+  - `UiState.Loading` renders `CashmanSplashScreen` with a short minimum display.
   - `UiState.Empty` renders `EntryRoute`.
   - The Home FAB sets a one-shot `openAddRequest` flag and switches to Activity;
     `TransactionsRoute` consumes it and opens the sheet, so the sheet state stays
     owned by the transactions screen.
-- `core/designsystem/icon/AramIcons.kt` — globe, bar chart, clock, user, mail, eye,
+- `core/designsystem/icon/CashmanIcons.kt` — globe, bar chart, clock, user, mail, eye,
   eye-off glyphs used by the entry flow.
 
 ### Data

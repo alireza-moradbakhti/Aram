@@ -1,6 +1,6 @@
 # AR-015 · Room instrumented tests for transaction queries
 
-- Issue: https://github.com/alireza-moradbakhti/Aram/issues/16
+- Issue: https://github.com/alireza-moradbakhti/Cash-man/issues/16
 - Phase / Sprint: Phase 1 · Transactions core / Sprint 4
 - Estimate: 2 pts · P1
 - Branch: `test/AR-015-room-instrumented-tests`
@@ -28,7 +28,7 @@ Goals
 
 Non-goals
 
-- Migrations (covered by `AramDatabaseMigrationTest`), outbox behavior
+- Migrations (covered by `CashmanDatabaseMigrationTest`), outbox behavior
   (`SyncOutboxDaoTest`, `LedgerWriteDaoTest`), and repository logic.
 - Running `connectedAndroidTest` in CI; there is no emulator job yet (the
   acceptance criterion is "once the emulator job lands").

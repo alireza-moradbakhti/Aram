@@ -1,6 +1,6 @@
 # AR-018 · Recent transactions on the dashboard
 
-- Issue: https://github.com/alireza-moradbakhti/Aram/issues/19
+- Issue: https://github.com/alireza-moradbakhti/Cash-man/issues/19
 - Phase / Sprint: Phase 2 · Dashboard & insight / Sprint 4
 - Estimate: 2 pts · P1
 - Branch: `feat/AR-018-recent-transactions` (from `dev`)
@@ -57,7 +57,7 @@ Non-goals
 - `DashboardScreen` renders the card from state: dividers between rows,
   `RecentRow` → `onOpenLedger`; empty state (`No transactions yet`, copy from
   the prototype, `Add expense` primary button) → `onAddTransaction`.
-- `AramApp` wires `onOpenLedger = navigate(MainTab.Activity)` and
+- `CashmanApp` wires `onOpenLedger = navigate(MainTab.Activity)` and
   `onAddTransaction = navigate(ADD_TRANSACTION_ROUTE)`.
 
 `feature:dashboard/build.gradle.kts` gains `:core:domain` and `:core:money`.

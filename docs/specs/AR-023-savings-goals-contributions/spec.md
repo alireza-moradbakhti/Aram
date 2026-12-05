@@ -1,6 +1,6 @@
 # AR-023 · Savings goals and contributions
 
-- Issue: https://github.com/alireza-moradbakhti/Aram/issues/24
+- Issue: https://github.com/alireza-moradbakhti/Cash-man/issues/24
 - Phase / Sprint: Phase 3 · Budgets & goals / Sprint 5
 - Estimate: 3 pts · P0
 - Branch: feat/AR-023-savings-goals-contributions

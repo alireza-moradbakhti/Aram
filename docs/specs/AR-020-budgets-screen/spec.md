@@ -1,6 +1,6 @@
 # AR-020 · Budgets screen with month selector
 
-- Issue: https://github.com/alireza-moradbakhti/Aram/issues/21
+- Issue: https://github.com/alireza-moradbakhti/Cash-man/issues/21
 - Phase / Sprint: Phase 3 · Budgets & goals / Sprint 5
 - Estimate: 5 pts · P0
 - Branch: `feat/AR-020-budgets-screen` (stacked on `chore/AR-019-budgets-repository`)
@@ -55,20 +55,20 @@ Non-goals
   - `daysLeft`: current month = `length - day + 1`; future = full length;
     past = 0 (with `Month ended` copy).
 - `presentation/BudgetsScreen.kt` — stateless `BudgetsScreen(state, …)` plus
-  `BudgetsRoute` (Hilt). Composes `AramAppBar`, `AramMonthNav`, `GlassCard`
-  total card, category rows, `AramPrimaryButton("New budget")` and the
+  `BudgetsRoute` (Hilt). Composes `CashmanAppBar`, `CashmanMonthNav`, `GlassCard`
+  total card, category rows, `CashmanPrimaryButton("New budget")` and the
   rollover note. Test tags: `budgets-skeleton`, `budget-progress-total`,
   `budget-progress-<id>`.
 
 `:core:designsystem`
 
-- `AramMonthNav` gains an optional `onCurrentMonth`; when present a "This
+- `CashmanMonthNav` gains an optional `onCurrentMonth`; when present a "This
   month" text action sits between the title block and the next arrow. Existing
   Transactions usage is unchanged (parameter defaults to null).
 
 `:app`
 
-- `AramApp.kt` routes the Budgets tab to `BudgetsRoute`; create/open/settings
+- `CashmanApp.kt` routes the Budgets tab to `BudgetsRoute`; create/open/settings
   surface a "… coming soon" snackbar until AR-021 ships the editor.
 
 ## Data and migrations

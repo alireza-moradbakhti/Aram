@@ -1,6 +1,6 @@
 # AR-041 · Cache-first repositories with pull-to-refresh
 
-- Issue: https://github.com/alireza-moradbakhti/Aram/issues/44
+- Issue: https://github.com/alireza-moradbakhti/Cash-man/issues/44
 - Phase / Sprint: Phase 1 / Sprint 2
 - Estimate: 5 pts · P0
 - Branch: feat/AR-041-cache-first-sync

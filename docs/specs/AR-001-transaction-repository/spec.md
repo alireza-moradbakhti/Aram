@@ -1,6 +1,6 @@
 # AR-001 · Add transaction repository contract and use cases
 
-- Issue: https://github.com/alireza-moradbakhti/Aram/issues/2
+- Issue: https://github.com/alireza-moradbakhti/Cash-man/issues/2
 - Phase / Sprint: Phase 1 · Transactions core / Sprint 1
 - Estimate: 3 pts · P0
 - Branch: `feat/AR-001-transaction-repository`

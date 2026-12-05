@@ -1,6 +1,6 @@
 # AR-026 · Streak and projected-completion calculator
 
-- Issue: https://github.com/alireza-moradbakhti/Aram/issues/27
+- Issue: https://github.com/alireza-moradbakhti/Cash-man/issues/27
 - Phase / Sprint: Phase 3 · Budgets & goals / Sprint 5
 - Estimate: 3 pts · P1
 - Branch: feat/AR-026-streak-and-projection-calculator

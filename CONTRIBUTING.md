@@ -1,18 +1,18 @@
-# Contributing to Aram
+# Contributing to Cash-man
 
-Thanks for taking a look. Aram is a portfolio project, but it is run like a real product: small, reviewed changes, tests for business logic, and a green CI build before anything lands on `main`.
+Thanks for taking a look. Cash-man is a portfolio project, but it is run like a real product: small, reviewed changes, tests for business logic, and a green CI build before anything lands on `main`.
 
 ## Before you start
 
 - Read [docs/SPEC.md](docs/SPEC.md) for the product and architecture rules.
-- Check the [project board](https://github.com/alireza-moradbakhti/Aram/projects) for the current sprint.
+- Check the [project board](https://github.com/alireza-moradbakhti/Cash-man/projects) for the current sprint.
 - Open an issue before starting significant work so the approach can be agreed on first.
 
 ## Setup
 
 ```bash
-git clone https://github.com/alireza-moradbakhti/Aram.git
-cd Aram
+git clone https://github.com/alireza-moradbakhti/Cash-man.git
+cd Cash-man
 ./gradlew :app:assembleAlphaDebug
 ./gradlew test
 ```
@@ -45,17 +45,17 @@ Requirements: JDK 21, Android SDK Platform 37, Android Studio latest stable.
 - Features must not depend on `:core:data` or `:core:database`; go through a `:core:domain` interface.
 - Never use `Double` or `Float` for money. Use `Money` / `Long` minor units.
 - No analytics, tracking, or network dependencies in the MVP.
-- Logging: inject `com.aram.core.logging.Logger`; `name` is the component and `message` states what happened. `sendToServer` defaults to `false` — flag only crash/summary events. Never log names, notes, balances, or account numbers.
+- Logging: inject `com.cashman.core.logging.Logger`; `name` is the component and `message` states what happened. `sendToServer` defaults to `false` — flag only crash/summary events. Never log names, notes, balances, or account numbers.
 - Add a comment only when the *why* is non-obvious.
 
 ## Build and release conventions
 
 - Develop, preview, and test everything on `alphaDebug` — it is the only variant CI builds and the APK that goes on a real phone.
 - Cut `beta`/`prod` builds only when alpha has fully passed on a device and a release is being prepared. `prodRelease` is then verified once more before tagging.
-- Bump `aram.versionName` and `aram.versionCode` in `gradle.properties` before tagging a release.
+- Bump `cashman.versionName` and `cashman.versionCode` in `gradle.properties` before tagging a release.
 - Never commit a keystore, `.env`, or signing passwords. Release signing values belong in `.env` or environment variables.
 - Keep the R8 mapping file (`app/build/outputs/mapping/prodRelease/mapping.txt`) with the release it belongs to; the release workflow archives it as an artifact.
-- APKs are named `aram-<stage>-<buildType>-<versionCode>-<yyyyMMdd>.apk`; do not rename build outputs by hand.
+- APKs are named `cashman-<stage>-<buildType>-<versionCode>-<yyyyMMdd>.apk`; do not rename build outputs by hand.
 
 ## Pull requests
 

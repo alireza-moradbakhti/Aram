@@ -1,6 +1,6 @@
 # AR-002 · Implement the Room-backed transaction repository
 
-- Issue: https://github.com/alireza-moradbakhti/Aram/issues/3
+- Issue: https://github.com/alireza-moradbakhti/Cash-man/issues/3
 - Phase / Sprint: Phase 1 · Transactions core / Sprint 1
 - Estimate: 3 pts · P0
 - Branch: `feat/AR-002-room-transaction-repository` (stacked on AR-001)

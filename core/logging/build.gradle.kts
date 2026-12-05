@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "com.aram.core.logging"
+    namespace = "com.cashman.core.logging"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2

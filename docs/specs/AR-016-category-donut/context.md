@@ -17,8 +17,8 @@
 - `core/domain/.../LedgerDirectory.kt` — `observeCategories()`.
 - `core/model/.../Category.kt` — `colorArgb`, `kind`.
 - `core/designsystem/.../text/MoneyFormat.kt` — `formatMinor`.
-- `core/designsystem/.../component/` — `GlassCard`, `AramChip`,
-  `AramTextStyles.statValue`.
+- `core/designsystem/.../component/` — `GlassCard`, `CashmanChip`,
+  `CashmanTextStyles.statValue`.
 - Design: `Designs/Aram/index.html:2536–2549` ("This week" card anatomy),
   tokens for surfaces and radii in `style.css`.
 

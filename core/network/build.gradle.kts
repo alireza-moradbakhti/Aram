@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.aram.core.network"
+    namespace = "com.cashman.core.network"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2

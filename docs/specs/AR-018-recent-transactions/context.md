@@ -20,7 +20,7 @@
   `archived`; accounts soft-deleted by sync are not in the map.
 - `core/database/.../TransactionDao.kt:63` — recent query contract.
 - `core/money` `CurrencyCode.entries` — fraction digits by ISO code.
-- `app/.../navigation/AramApp.kt` — Home route now passes `onOpenLedger` and
+- `app/.../navigation/CashmanApp.kt` — Home route now passes `onOpenLedger` and
   `onAddTransaction`.
 - Design: `Designs/Aram/index.html:2497–2536` (Recent section, `.list-row`,
   meta `Category · date`, `.amount-in` for income), empty copy at 752–759.
@@ -58,7 +58,7 @@
 - `./gradlew :app:assembleAlphaDebug test -PbuildDate=20261128` — BUILD
   SUCCESSFUL (1m 1s), 574 tasks.
 - Device, emulator-5554 (Pixel 9 Pro, Android 16, 1280×2856), app
-  `com.aram.app.alpha.debug`:
+  `com.cashman.app.alpha.debug`:
   - Home Recent shows 5 rows in ledger order (Fuel 21 Nov … Cinema 11 Nov) with
     icons, `Category · date` meta and signed amounts — light
     (`home-light-scrolled.png`, `home-light-v2.png`) and dark

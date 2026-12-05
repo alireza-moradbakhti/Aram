@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.aram.core.datastore"
+    namespace = "com.cashman.core.datastore"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2

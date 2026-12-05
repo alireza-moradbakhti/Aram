@@ -11,10 +11,10 @@
 - `feature/dashboard/.../presentation/DashboardScreen.kt` — the loaded layout
   and all private tiles (`SafeToSpendHero`, `StatTile`, `ActionTile`,
   `RecentRow`).
-- `core/designsystem/.../Theme.kt` — `AramColors.surface1`, `border`,
-  `AramShapes`.
-- `core/designsystem/.../Controls.kt` — `AramSectionHeader` (top 24 / bottom 12).
-- `core/designsystem/.../Typography.kt` — `AramTextStyles.heroAmount`
+- `core/designsystem/.../Theme.kt` — `CashmanColors.surface1`, `border`,
+  `CashmanShapes`.
+- `core/designsystem/.../Controls.kt` — `CashmanSectionHeader` (top 24 / bottom 12).
+- `core/designsystem/.../Typography.kt` — `CashmanTextStyles.heroAmount`
   (38 sp / 44 line), `statValue` (20 / 26).
 - Design source: `Designs/Aram/index.html` lines 508–552 ("Loading · skeleton")
   and 720–727 ("Loading rules"); `.sk*` styles at `style.css` 1685–1704.
@@ -23,7 +23,7 @@
 
 - Stateless screens + one Hilt ViewModel per feature;
   `collectAsStateWithLifecycle`.
-- Radius tokens: 10/14/18/22/28 dp (`AramShapes`); hero 28, cards 22, tiles 14.
+- Radius tokens: 10/14/18/22/28 dp (`CashmanShapes`); hero 28, cards 22, tiles 14.
 - No hardcoded colours: skeleton uses `surface1`/`border`; shimmer highlight is
   white 9% when the theme background is dark, black 4.5% otherwise.
 - No `!!` in `src/main`; amounts are never logged.

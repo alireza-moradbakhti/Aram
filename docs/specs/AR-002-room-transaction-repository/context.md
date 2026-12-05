@@ -40,7 +40,7 @@
 
 - `./gradlew :core:data:testDebugUnitTest :core:domain:testDebugUnitTest` — pass
   (11 repository cases; domain still green).
-- `grep -rn "com.aram.core.database" feature/*/src/main` — no matches.
+- `grep -rn "com.cashman.core.database" feature/*/src/main` — no matches.
 - `./gradlew :app:assembleAlphaDebug test -PbuildDate=20261117` — BUILD SUCCESSFUL
   (507 tasks).
 - Device smoke: alpha installed and launched on the Galaxy A53 (no UI surface

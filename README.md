@@ -1,24 +1,24 @@
 <p align="center">
-  <img src="docs/images/banner.svg" alt="Aram — save smarter, spend calmer" width="100%">
+  <img src="docs/images/banner.svg" alt="Cash-man — save smarter, spend calmer" width="100%">
 </p>
 
-<h1 align="center">Aram · آرام</h1>
+<h1 align="center">Cash-man · آرام</h1>
 
 <p align="center">
   <strong>An offline-capable Android money companion built around one question: “Can I spend this?”</strong>
 </p>
 
 <p align="center">
-  <a href="https://github.com/alireza-moradbakhti/Aram/actions/workflows/ci.yml"><img src="https://github.com/alireza-moradbakhti/Aram/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/alireza-moradbakhti/Aram/actions/workflows/release.yml"><img src="https://github.com/alireza-moradbakhti/Aram/actions/workflows/release.yml/badge.svg" alt="Release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/alireza-moradbakhti/Aram" alt="License: MIT"></a>
+  <a href="https://github.com/alireza-moradbakhti/Cash-man/actions/workflows/ci.yml"><img src="https://github.com/alireza-moradbakhti/Cash-man/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/alireza-moradbakhti/Cash-man/actions/workflows/release.yml"><img src="https://github.com/alireza-moradbakhti/Cash-man/actions/workflows/release.yml/badge.svg" alt="Release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/alireza-moradbakhti/Cash-man" alt="License: MIT"></a>
   <img src="https://img.shields.io/badge/Kotlin-2.4.21-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin 2.4.21">
   <img src="https://img.shields.io/badge/Compose-BOM%202026.09-4285F4?logo=jetpackcompose&logoColor=white" alt="Jetpack Compose">
   <img src="https://img.shields.io/badge/minSdk-26-3DDC84?logo=android&logoColor=white" alt="minSdk 26">
 </p>
 
 <p align="center">
-  <a href="#why-aram">Why</a> ·
+  <a href="#why-cashman">Why</a> ·
   <a href="#architecture">Architecture</a> ·
   <a href="#tech-stack">Stack</a> ·
   <a href="#getting-started">Get started</a> ·
@@ -29,7 +29,7 @@
 
 ---
 
-Aram is a save-first personal finance app for people who abandon budgeting apps. Instead of dense tables and guilt-driven dashboards, it answers one question with one number: **how much can I safely spend today?**
+Cash-man is a save-first personal finance app for people who abandon budgeting apps. Instead of dense tables and guilt-driven dashboards, it answers one question with one number: **how much can I safely spend today?**
 
 It is built as a real, production-shaped Android project: multi-module Clean Architecture, MVVM with unidirectional state, an online account backed by a Room cache and a write outbox for offline use, and a CI/CD pipeline that builds, tests, and ships preview APKs from Git tags.
 
@@ -38,14 +38,14 @@ It is built as a real, production-shaped Android project: multi-module Clean Arc
 ## Design preview
 
 <p align="center">
-  <img src="docs/images/preview.svg" alt="Aram home dashboard and savings goals screens — design preview" width="100%">
+  <img src="docs/images/preview.svg" alt="Cash-man home dashboard and savings goals screens — design preview" width="100%">
 </p>
 
 <p align="center"><sub>A design preview of the target experience. Screens are being implemented milestone by milestone.</sub></p>
 
-## Why Aram
+## Why Cash-man
 
-| Typical budgeting app | Aram |
+| Typical budgeting app | Cash-man |
 |---|---|
 | Enter data, browse charts, feel guilty | Answer one question: **“Can I spend this?”** |
 | Configuration before the first insight | Value in under 60 seconds |
@@ -82,7 +82,7 @@ It is built as a real, production-shaped Android project: multi-module Clean Arc
 
 ## Architecture
 
-Aram uses a multi-module Clean Architecture so that boundaries are enforced by the compiler, not by convention.
+Cash-man uses a multi-module Clean Architecture so that boundaries are enforced by the compiler, not by convention.
 
 ```mermaid
 flowchart TD
@@ -159,7 +159,7 @@ flowchart TD
 | **Money as `Long` minor units** | No floating-point drift. Every amount is cents/fils/rials; `BigDecimal` is used only at the input boundary with `HALF_UP` rounding. Handles 0-decimal currencies (JPY, IRR). |
 | **UUID primary keys + `userId` on every row** | Rows are created locally and pushed to the server with their client ids, so offline writes and retries never rewrite identity. |
 | **Soft deletes (`deletedAt`)** | Tombstones propagate deletes through sync and survive until the server has them. |
-| **Swappable auth and API seam** | Features depend on `AuthRepository` and repositories; `ARAM_API_MODE=mock\|remote` swaps a Ktor `MockEngine` for the real backend in DI, with no UI changes. See [API_CONTRACT.md](docs/API_CONTRACT.md). |
+| **Swappable auth and API seam** | Features depend on `AuthRepository` and repositories; `CASHMAN_API_MODE=mock\|remote` swaps a Ktor `MockEngine` for the real backend in DI, with no UI changes. See [API_CONTRACT.md](docs/API_CONTRACT.md). |
 | **Cache-first, outbox writes** | The UI observes Room, so reads never wait on the network. Writes land locally with an outbox entry and sync in the background — offline is a state, not a failure. |
 | **Defense in depth** | HTTPS-only release traffic, backups disabled, R8 obfuscation, stripped release logs, tokens in Keystore-backed storage, and signing secrets kept outside git. |
 | **KMP-ready logging** | A pure-Kotlin `:core:logging` module with named events; `sendToServer` defaults to `false` and remote upload stays opt-in and disabled by default. |
@@ -191,7 +191,7 @@ All versions live in [`gradle/libs.versions.toml`](gradle/libs.versions.toml).
 ## Project structure
 
 ```text
-Aram/
+Cash-man/
 ├── app/                          # Application, MainActivity, NavHost, session gate
 ├── core/
 │   ├── model/                    # Pure Kotlin domain models + enums
@@ -199,9 +199,9 @@ Aram/
 │   ├── common/                   # CoroutineDispatchers abstraction
 │   ├── domain/                   # Repository interfaces (AuthRepository, ...)
 │   ├── data/                     # Repository impls, mappers, seed data, Hilt modules
-│   ├── database/                 # Room entities, DAOs, AramDatabase, schema
+│   ├── database/                 # Room entities, DAOs, CashmanDatabase, schema
 │   ├── datastore/                # Session DataStore
-│   └── designsystem/             # AramTheme, typography, shared components
+│   └── designsystem/             # CashmanTheme, typography, shared components
 ├── feature/
 │   ├── onboarding/               # Welcome screen + ViewModel
 │   ├── dashboard/                # Home screen
@@ -210,11 +210,12 @@ Aram/
 │   ├── goals/                    # Savings goals
 │   └── settings/                 # Profile, currency, calendar
 ├── docs/                         # Product spec, roadmap, images
+├── store/                        # Play listing: icon, feature graphic, screenshots, copy
 ├── gradle/libs.versions.toml     # Version catalog
 └── .github/                      # CI, release workflow, templates, Dependabot
 ```
 
-Package root: `com.aram` · application id: `com.aram.app`.
+Package root: `com.cashman` · application id: `com.cashman.app`.
 
 ## Getting started
 
@@ -225,14 +226,17 @@ Package root: `com.aram` · application id: `com.aram.app`.
 - An Android 8.0+ (API 26) device or emulator
 
 ```bash
-git clone https://github.com/alireza-moradbakhti/Aram.git
-cd Aram
+git clone https://github.com/alireza-moradbakhti/Cash-man.git
+cd Cash-man
 
 # Alpha debug build — the test APK every change goes through
 ./gradlew :app:assembleAlphaDebug
 
 # Release build — cut only after alpha has fully passed on a real device
 ./gradlew :app:assembleProdRelease
+
+# Play upload format (AAB), same signing config
+./gradlew :app:bundleProdRelease
 
 # Unit tests (JVM, no device needed)
 ./gradlew test
@@ -249,15 +253,15 @@ The app uses one flavor dimension (`stage`) and two build types (`debug`, `relea
 
 | Variant | Application ID | Purpose | Minified |
 |---|---|---|---|
-| `alphaDebug` / `betaDebug` / `prodDebug` | `com.aram.app.<stage>.debug` | Daily development, side-by-side with previews | No |
-| `alphaRelease` / `betaRelease` | `com.aram.app.<stage>` | Internal preview builds | Yes |
-| `prodRelease` | `com.aram.app` | Shippable release | Yes |
+| `alphaDebug` / `betaDebug` / `prodDebug` | `com.cashman.app.<stage>.debug` | Daily development, side-by-side with previews | No |
+| `alphaRelease` / `betaRelease` | `com.cashman.app.<stage>` | Internal preview builds | Yes |
+| `prodRelease` | `com.cashman.app` | Shippable release | Yes |
 
-- APKs are named `aram-<stage>-<buildType>-<versionCode>-<yyyyMMdd>.apk`, e.g. `aram-alpha-debug-1-20261114.apk`. Pass `-PbuildDate=20261114` for reproducible names; CI sets it automatically.
-- Version name and code live in [`gradle.properties`](gradle.properties) (`aram.versionName`, `aram.versionCode`); bump both before a release.
+- APKs are named `cashman-<stage>-<buildType>-<versionCode>-<yyyyMMdd>.apk`, e.g. `cashman-alpha-debug-1-20261114.apk`. Pass `-PbuildDate=20261114` for reproducible names; CI sets it automatically.
+- Version name and code live in [`gradle.properties`](gradle.properties) (`cashman.versionName`, `cashman.versionCode`); bump both before a release.
 - `alphaDebug` is the delivery gate: CI builds and uploads only this variant, and it is the APK that gets installed on a real phone. `beta` and `prod` builds are cut at release time, after alpha has passed, so a broken preview never reaches a release artifact.
 - Release variants use R8 and resource shrinking. The mapping file is written to `app/build/outputs/mapping/prodRelease/mapping.txt` — the release workflow archives it for deobfuscating crash reports.
-- Release signing reads `ARAM_KEYSTORE_PATH`, `ARAM_KEYSTORE_PASSWORD`, `ARAM_KEY_ALIAS`, and `ARAM_KEY_PASSWORD` from the environment or the gitignored `.env` file. Without a keystore it falls back to the debug key and logs a warning, which keeps preview releases buildable on any machine.
+- Release signing reads `CASHMAN_KEYSTORE_PATH`, `CASHMAN_KEYSTORE_PASSWORD`, `CASHMAN_KEY_ALIAS`, and `CASHMAN_KEY_PASSWORD` from the environment or the gitignored `.env` file. Without a keystore it falls back to the debug key and logs a warning, which keeps preview releases buildable on any machine.
 - `alpha` and `beta` carry an application-id suffix, so they can be installed next to each other and next to prod.
 
 ### Signing a release
@@ -265,20 +269,30 @@ The app uses one flavor dimension (`stage`) and two build types (`debug`, `relea
 Release builds are signed with your own keystore; the keystore and its passwords never enter the repository.
 
 ```bash
-keytool -genkeypair -v -keystore aram-release.jks -alias aram \
+keytool -genkeypair -v -keystore cashman-release.jks -alias cashman \
   -keyalg RSA -keysize 4096 -validity 10000
 ```
 
 Copy [`.env.example`](.env.example) to `.env` (gitignored) and fill in:
 
 ```bash
-ARAM_KEYSTORE_PATH=C:/keys/aram-release.jks
-ARAM_KEYSTORE_PASSWORD=…
-ARAM_KEY_ALIAS=aram
-ARAM_KEY_PASSWORD=…
+CASHMAN_KEYSTORE_PATH=C:/keys/cashman-release.jks
+CASHMAN_KEYSTORE_PASSWORD=…
+CASHMAN_KEY_ALIAS=cashman
+CASHMAN_KEY_PASSWORD=…
 ```
 
-Then `./gradlew :app:assembleProdRelease` produces a properly signed APK. Without these values the build falls back to the debug key — fine for previews, never for distribution. Back up the keystore and passwords separately: losing them means you can never update the app under the same application id.
+Then `./gradlew :app:assembleProdRelease` (APK) or
+`./gradlew :app:bundleProdRelease` (AAB) produces a properly signed artifact.
+Verify the signer with `apksigner verify --print-certs <apk>`. Without these
+values the build falls back to the debug key — fine for previews, never for
+distribution. Back up the keystore and passwords separately: losing them means
+you can never update the app under the same application id.
+
+Store listing assets (512 px icon, 1024×500 feature graphic, 1080×1920
+screenshots, short and full descriptions) live in [`store/`](store/README.md) and
+can be regenerated from source. The end-to-end pre-flight list is
+[`docs/RELEASE_CHECKLIST.md`](docs/RELEASE_CHECKLIST.md).
 
 ### Branching model
 

@@ -49,7 +49,7 @@
 - 2026-11-28 — `./gradlew :app:assembleAlphaDebug test -PbuildDate=20261128 --console=plain`
   — BUILD SUCCESSFUL (574 tasks, 1m46s).
 - 2026-11-28 — Device `emulator-5554` (Pixel_9_Pro, Android 16), app
-  `com.aram.app.alpha.debug`, mock API, demo user Ava Bennett:
+  `com.cashman.app.alpha.debug`, mock API, demo user Ava Bennett:
   - Light and dark mode: greeting from the session profile, hero
     `26,356,000 IRR`, `≈ 8,785,333 a day for the next 3 days`,
     `41% of income`, `On track`.

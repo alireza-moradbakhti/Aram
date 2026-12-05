@@ -1,6 +1,6 @@
 # AR-005 · Transactions list with month headers and day groups
 
-- Issue: https://github.com/alireza-moradbakhti/Aram/issues/6
+- Issue: https://github.com/alireza-moradbakhti/Cash-man/issues/6
 - Phase / Sprint: Phase 1 · Transactions core / Sprint 1
 - Estimate: 5 pts · P0
 - Branch: feat/AR-005-transactions-list (stacked on AR-004)

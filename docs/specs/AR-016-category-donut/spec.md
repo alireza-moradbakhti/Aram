@@ -1,6 +1,6 @@
 # AR-016 · Category donut chart on Canvas
 
-- Issue: https://github.com/alireza-moradbakhti/Aram/issues/17
+- Issue: https://github.com/alireza-moradbakhti/Cash-man/issues/17
 - Phase / Sprint: Phase 2 · Dashboard & insight / Sprint 4
 - Estimate: 3 pts · P1
 - Branch: `feat/AR-016-category-donut` (from `dev`)

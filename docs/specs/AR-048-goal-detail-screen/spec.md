@@ -1,6 +1,6 @@
 # AR-048 · Goal detail screen
 
-- Issue: https://github.com/alireza-moradbakhti/Aram/issues/57
+- Issue: https://github.com/alireza-moradbakhti/Cash-man/issues/57
 - Phase / Sprint: Phase 3 · Budgets & goals / Sprint 5
 - Estimate: — pts · P1
 - Branch: feat/AR-048-goal-detail-screen (stacked on feat/AR-027-goal-completion-celebration)
@@ -38,8 +38,8 @@ insight, and the contribution ledger — had no equivalent.
 - Contributions are sorted newest first and grouped by `YearMonth` in the
   clock's zone; titles fall back to "Contribution"; dates use `EEE d MMM`.
 - `GoalDetailScreen` is stateless: header (back / name / edit), `GlassCard`
-  hero (`AramRing`, `AmountText`, `ProgressBar`, foot stats), insight card,
-  `AramPrimaryButton` "Add money", `SectionHeader` "Contributions", per-month
+  hero (`CashmanRing`, `AmountText`, `ProgressBar`, foot stats), insight card,
+  `CashmanPrimaryButton` "Add money", `SectionHeader` "Contributions", per-month
   `GlassCard` rows with signed `AmountText`.
 - Navigation: goal card now opens `goalDetailRoute(id)`; the detail opens
   `contributeRoute(id)` and `goalEditorRoute(id)`; all three hide the bottom

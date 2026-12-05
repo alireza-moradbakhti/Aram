@@ -18,7 +18,7 @@
 - `core/money/.../AmountParser.kt`, `core/designsystem/.../AmountTextField.kt`.
 - `feature/onboarding/.../WelcomeViewModel.kt` — ViewModel + `SubmitState` pattern.
 - `feature/transactions/.../TransactionsScreen.kt` — demo screen whose sheet is replaced.
-- `app/.../navigation/AramApp.kt` — tab scaffold where the route lands.
+- `app/.../navigation/CashmanApp.kt` — tab scaffold where the route lands.
 - Design: `Designs/Aram/index.html` add-expense sheet (`.expense-sheet`, amount
   field, `cat-chips`, `expense-meta`, note, primary button).
 

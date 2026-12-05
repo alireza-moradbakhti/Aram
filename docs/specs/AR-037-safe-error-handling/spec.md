@@ -1,6 +1,6 @@
 # AR-037 · Safe error handling — no crashes, no freezes
 
-- Issue: https://github.com/alireza-moradbakhti/Aram/issues/38
+- Issue: https://github.com/alireza-moradbakhti/Cash-man/issues/38
 - Phase / Sprint: Phase 1 · Transactions core / Sprint 1
 - Estimate: 5 pts · P0 · Size L
 - Branch: `chore/AR-037-safe-error-handling`
@@ -75,8 +75,8 @@ core/common     ErrorMapping.kt                    (Throwable → AppError, safe
 core/designsystem  state/UiState.kt, state/SubmitState.kt, ErrorState.kt
 core/domain     AuthRepository.kt                  (returns Outcome)
 core/data       AuthRepositoryImpl.kt              (+ Logger, Storage mapping)
-app             CrashMarker.kt, AramCrashHandler.kt, RecoveryScreen.kt,
-                MainViewModel.kt, MainActivity.kt, AramApp.kt
+app             CrashMarker.kt, CashmanCrashHandler.kt, RecoveryScreen.kt,
+                MainViewModel.kt, MainActivity.kt, CashmanApp.kt
 feature/onboarding  WelcomeViewModel/UiState/Screen (SubmitState)
 feature/settings    debug-only crash trigger
 root build.gradle.kts  verifyNoNotNullAssertions task
@@ -151,19 +151,19 @@ retry button when a callback is supplied. Never renders a throwable message.
 - `MainViewModel` re-subscribes via a retry trigger and exposes
   `StateFlow<UiState<UserProfile>>` (`Empty` means logged out); `retry()`
   re-collects.
-- `AramApp`: Loading → splash, Empty → Welcome, Content → main scaffold,
+- `CashmanApp`: Loading → splash, Empty → Welcome, Content → main scaffold,
   Error → `ErrorState(onRetry = viewModel::retry)`.
 
 ### Crash safety net (app)
 
 - `CrashMarker` (SharedPreferences, synchronous `commit()` in the handler):
   `mark()`, `hasPendingCrash()`, `clear()`.
-- `AramCrashHandler` wraps the platform default handler: logs once
+- `CashmanCrashHandler` wraps the platform default handler: logs once
   (`sendToServer = true`, double-report guarded), marks the crash, delegates so
   the process still dies normally.
-- Installed in `AramApplication.onCreate` after Hilt injection.
+- Installed in `CashmanApplication.onCreate` after Hilt injection.
 - `MainActivity` checks the marker before showing content; if set, it shows
-  `RecoveryScreen` ("Aram closed unexpectedly. Your data is safe.") with a
+  `RecoveryScreen` ("Cash-man closed unexpectedly. Your data is safe.") with a
   Continue action that clears the marker and recreates the activity.
 - Debug-only crash trigger in Settings (`showDebugActions = BuildConfig.DEBUG`)
   so the path is testable on a device.

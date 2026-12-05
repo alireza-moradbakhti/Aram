@@ -1,6 +1,6 @@
 # AR-046 · Dashboard loading skeleton
 
-- Issue: https://github.com/alireza-moradbakhti/Aram/issues/55
+- Issue: https://github.com/alireza-moradbakhti/Cash-man/issues/55
 - Phase / Sprint: Phase 2 · Dashboard & insight / Sprint 4
 - Estimate: 3 pts · P1
 - Branch: `feat/AR-046-dashboard-loading-skeleton` (from `dev`)

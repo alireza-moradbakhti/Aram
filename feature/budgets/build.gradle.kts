@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.aram.feature.budgets"
+    namespace = "com.cashman.feature.budgets"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2

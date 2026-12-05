@@ -3,23 +3,23 @@
 ## Starting point
 
 - Base: `dev` @ `400e1a5` (AR-038 merged).
-- Design reference: `C:\Users\AshenOne\Desktop\Project\Designs\Aram` (updated
+- Design reference: `C:\Users\AshenOne\Desktop\Project\Designs\Cash-man` (updated
   2026-11-16 18:59, after the AR-037 fidelity pass).
 - Prototype phones: `#splashPhone`, `#welcomePhone`, `#obPhone`, sign-up card in
   `#cat-auth`, dashboard `#dashboardPhone`, activity `#activityPhone`.
 
 ## Relevant code
 
-- `app/src/main/java/com/aram/app/navigation/AramApp.kt` — session switch, tab
+- `app/src/main/java/com/cashman/app/navigation/CashmanApp.kt` — session switch, tab
   scaffold, Home FAB (currently navigates to Activity without opening the sheet).
 - `feature/onboarding/.../WelcomeScreen.kt` — single form with name + create profile.
 - `feature/onboarding/.../WelcomeViewModel.kt` — validates display name only.
 - `feature/onboarding/src/main/res/values/strings.xml` — welcome copy.
 - `core/designsystem/.../component/Controls.kt` — primary/glass/ghost buttons,
   icon button, chips, bars, rings.
-- `core/designsystem/.../component/Navigation.kt` — `AramBackground`, bottom bar,
-  FAB, `AramMark`.
-- `core/designsystem/.../icon/AramIcons.kt` — line icon set.
+- `core/designsystem/.../component/Navigation.kt` — `CashmanBackground`, bottom bar,
+  FAB, `CashmanMark`.
+- `core/designsystem/.../icon/CashmanIcons.kt` — line icon set.
 - `feature/transactions/.../TransactionsScreen.kt` — already owns the add-expense
   sheet and its FAB; only the entry point from Home needs wiring.
 
@@ -30,7 +30,7 @@
 - No `!!` in `src/main`; no logging of amounts, notes, emails, or passwords.
 - Custom components for anything the prototype draws; Material defaults only for
   platform chrome (bottom sheet scrim, text fields remain basic `BasicTextField`).
-- Dark and light themes both come from `AramTheme`; avoid hard-coded surfaces.
+- Dark and light themes both come from `CashmanTheme`; avoid hard-coded surfaces.
 
 ## Dependencies
 

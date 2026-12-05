@@ -1,6 +1,6 @@
 # AR-009 · Transfer money between accounts atomically
 
-- Issue: https://github.com/alireza-moradbakhti/Aram/issues/10
+- Issue: https://github.com/alireza-moradbakhti/Cash-man/issues/10
 - Phase / Sprint: Phase 1 · Transactions core / Sprint 2
 - Estimate: 3 pts · P0
 - Branch: `feat/AR-009-transfers`

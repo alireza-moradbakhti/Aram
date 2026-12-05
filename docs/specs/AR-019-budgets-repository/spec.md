@@ -1,6 +1,6 @@
 # AR-019 · Budgets repository and monthly progress
 
-- Issue: https://github.com/alireza-moradbakhti/Aram/issues/20
+- Issue: https://github.com/alireza-moradbakhti/Cash-man/issues/20
 - Phase / Sprint: Phase 3 · Budgets & goals / Sprint 4
 - Estimate: 3 pts · P0
 - Branch: `chore/AR-019-budgets-repository`

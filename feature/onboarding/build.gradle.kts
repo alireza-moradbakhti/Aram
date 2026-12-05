@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.aram.feature.onboarding"
+    namespace = "com.cashman.feature.onboarding"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2

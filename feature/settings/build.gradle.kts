@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.aram.feature.settings"
+    namespace = "com.cashman.feature.settings"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2
