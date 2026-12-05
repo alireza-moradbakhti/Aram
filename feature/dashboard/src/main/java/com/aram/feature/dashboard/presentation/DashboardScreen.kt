@@ -97,6 +97,7 @@ fun DashboardRoute(
     onSeeAll: () -> Unit = {},
     onExplainSafeToSpend: () -> Unit = {},
     onAddTransaction: () -> Unit = {},
+    onOpenNotifications: () -> Unit = {},
     viewModel: DashboardViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -104,6 +105,7 @@ fun DashboardRoute(
         displayName = displayName,
         state = state,
         onExplainSafeToSpend = onExplainSafeToSpend,
+        onOpenNotifications = onOpenNotifications,
         onSeeAll = onSeeAll,
         onAddTransaction = onAddTransaction,
         onRetry = viewModel::retry,
@@ -117,6 +119,7 @@ fun DashboardScreen(
     state: DashboardUiState,
     modifier: Modifier = Modifier,
     onExplainSafeToSpend: () -> Unit = {},
+    onOpenNotifications: () -> Unit = {},
     onSeeAll: () -> Unit = {},
     onAddTransaction: () -> Unit = {},
     onRetry: () -> Unit = {},
@@ -148,6 +151,7 @@ fun DashboardScreen(
                     displayName = displayName,
                     state = state,
                     onExplainSafeToSpend = onExplainSafeToSpend,
+                    onOpenNotifications = onOpenNotifications,
                     onSeeAll = onSeeAll,
                     onAddTransaction = onAddTransaction,
                 )
@@ -161,6 +165,7 @@ private fun DashboardContent(
     displayName: String,
     state: DashboardUiState,
     onExplainSafeToSpend: () -> Unit,
+    onOpenNotifications: () -> Unit,
     onSeeAll: () -> Unit,
     onAddTransaction: () -> Unit,
 ) {
@@ -189,7 +194,7 @@ private fun DashboardContent(
             AramIconButton(
                 icon = AramIcons.notifications,
                 contentDescription = "Notifications",
-                onClick = {},
+                onClick = onOpenNotifications,
                 modifier = Modifier.padding(top = 2.dp),
             )
         }
