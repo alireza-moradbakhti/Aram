@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aram.core.designsystem.state.SubmitState
 import com.aram.core.domain.goal.ContributionDraft
+import com.aram.core.domain.goal.GoalProgress
 import com.aram.core.domain.repository.GoalRepository
 import com.aram.core.model.Outcome
 import com.aram.core.money.AmountParseResult
@@ -31,6 +32,11 @@ data class ContributeUiState(
     val submitState: SubmitState = SubmitState.Idle,
     val saved: Boolean = false,
     val notFound: Boolean = false,
+    val targetMinor: Long = 0L,
+    val totalSavedMinor: Long = 0L,
+    val justCompleted: Boolean = false,
+    val archiveState: SubmitState = SubmitState.Idle,
+    val closed: Boolean = false,
 ) {
     val canAdd: Boolean
         get() = !loading && !notFound && goalName.isNotBlank() && amountInput.isNotBlank() &&
@@ -49,12 +55,15 @@ class ContributeViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(ContributeUiState(goalId = goalId))
     val uiState: StateFlow<ContributeUiState> = _uiState.asStateFlow()
 
+    private var lastProgress: GoalProgress? = null
+
     init {
         if (goalId.isBlank()) {
             _uiState.update { it.copy(loading = false, notFound = true) }
         } else {
             viewModelScope.launch {
                 repository.observeGoal(goalId).collect { progress ->
+                    lastProgress = progress
                     if (progress == null) {
                         _uiState.update { it.copy(loading = false, notFound = true) }
                     } else {
@@ -108,6 +117,7 @@ class ContributeViewModel @Inject constructor(
 
         _uiState.update { it.copy(submitState = SubmitState.Submitting, amountError = null) }
         viewModelScope.launch {
+            val before = lastProgress
             val note = state.note.take(MAX_NOTE_LENGTH).trim().ifEmpty { null }
             val result = repository.addContribution(
                 goalId = goalId,
@@ -120,13 +130,41 @@ class ContributeViewModel @Inject constructor(
             )
             _uiState.update { current ->
                 when (result) {
-                    is Outcome.Success -> current.copy(
-                        submitState = SubmitState.Idle,
-                        saved = true,
-                    )
+                    is Outcome.Success -> {
+                        val total = (before?.contributedMinor ?: 0L) + money.amountMinor
+                        val crossed = before != null &&
+                            !before.isReached &&
+                            total >= before.targetMinor
+                        current.copy(
+                            submitState = SubmitState.Idle,
+                            saved = true,
+                            justCompleted = crossed,
+                            totalSavedMinor = total,
+                            targetMinor = before?.targetMinor ?: 0L,
+                        )
+                    }
                     is Outcome.Failure -> current.copy(
                         submitState = SubmitState.Failed(result.error),
                     )
+                }
+            }
+        }
+    }
+
+    fun onKeepIt() {
+        _uiState.update { it.copy(closed = true) }
+    }
+
+    fun onArchive() {
+        if (_uiState.value.archiveState is SubmitState.Submitting) return
+        _uiState.update { it.copy(archiveState = SubmitState.Submitting) }
+        viewModelScope.launch {
+            when (val result = repository.archive(goalId)) {
+                is Outcome.Success -> _uiState.update {
+                    it.copy(archiveState = SubmitState.Idle, closed = true)
+                }
+                is Outcome.Failure -> _uiState.update {
+                    it.copy(archiveState = SubmitState.Failed(result.error))
                 }
             }
         }

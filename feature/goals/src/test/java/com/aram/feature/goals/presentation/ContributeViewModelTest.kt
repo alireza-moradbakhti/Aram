@@ -137,6 +137,89 @@ class ContributeViewModelTest {
     }
 
     @Test
+    fun `crossing the target celebrates once with the full saved total`() = runTest(dispatcher) {
+        val repository = FakeGoalRepository(progress(contributedMinor = 14_600_000))
+        val viewModel = viewModel(repository)
+        advanceUntilIdle()
+
+        viewModel.onAmountChange("25400000")
+        viewModel.onAdd()
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertTrue(state.justCompleted)
+        assertTrue(state.saved)
+        assertEquals(40_000_000L, state.totalSavedMinor)
+        assertEquals(40_000_000L, state.targetMinor)
+        assertEquals(1, repository.contributions.size)
+    }
+
+    @Test
+    fun `a goal that was already reached does not celebrate again`() = runTest(dispatcher) {
+        val repository = FakeGoalRepository(progress(contributedMinor = 40_000_000))
+        val viewModel = viewModel(repository)
+        advanceUntilIdle()
+
+        viewModel.onAmountChange("1000")
+        viewModel.onAdd()
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertTrue(state.saved)
+        assertFalse(state.justCompleted)
+    }
+
+    @Test
+    fun `keep it closes the sheet`() = runTest(dispatcher) {
+        val repository = FakeGoalRepository(progress(contributedMinor = 39_000_000))
+        val viewModel = viewModel(repository)
+        advanceUntilIdle()
+
+        viewModel.onAmountChange("1000000")
+        viewModel.onAdd()
+        advanceUntilIdle()
+        viewModel.onKeepIt()
+
+        assertTrue(viewModel.uiState.value.justCompleted)
+        assertTrue(viewModel.uiState.value.closed)
+    }
+
+    @Test
+    fun `archive persists through the repository and closes`() = runTest(dispatcher) {
+        val repository = FakeGoalRepository(progress(contributedMinor = 39_000_000))
+        val viewModel = viewModel(repository)
+        advanceUntilIdle()
+
+        viewModel.onAmountChange("1000000")
+        viewModel.onAdd()
+        advanceUntilIdle()
+        viewModel.onArchive()
+        advanceUntilIdle()
+
+        assertEquals(listOf("goal-1"), repository.archived)
+        assertTrue(viewModel.uiState.value.closed)
+    }
+
+    @Test
+    fun `archive failure keeps the sheet open`() = runTest(dispatcher) {
+        val repository = FakeGoalRepository(progress(contributedMinor = 39_000_000)).apply {
+            archiveResult = Outcome.Failure(AppError.Offline)
+        }
+        val viewModel = viewModel(repository)
+        advanceUntilIdle()
+
+        viewModel.onAmountChange("1000000")
+        viewModel.onAdd()
+        advanceUntilIdle()
+        viewModel.onArchive()
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertTrue(state.archiveState is SubmitState.Failed)
+        assertFalse(state.closed)
+    }
+
+    @Test
     fun `missing goal disables the sheet`() = runTest(dispatcher) {
         val viewModel = viewModel(FakeGoalRepository(initial = null))
         advanceUntilIdle()
