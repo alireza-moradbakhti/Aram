@@ -1,6 +1,6 @@
 # AR-006 · Edit and delete transactions with undo
 
-- Issue: https://github.com/alireza-moradbakhti/Aram/issues/7
+- Issue: https://github.com/alireza-moradbakhti/Cash-man/issues/7
 - Phase / Sprint: Phase 1 · Transactions core / Sprint 2
 - Estimate: 3 pts · P0
 - Branch: feat/AR-006-edit-delete-undo
@@ -58,7 +58,7 @@ A saved transaction is currently immutable. Users cannot fix a typo, change the 
 
 - Route `transaction/{transactionId}` reuses `AddTransactionRoute`; the bottom bar and FAB stay hidden for both sheet routes.
 - `MainActivity` owns `TransactionUndoViewModel` (restore use case); after deletion `MainScaffold` shows a snackbar with **Undo** and calls it on action.
-- `AramToast` gains an optional action label/callback; the existing look is unchanged when absent.
+- `CashmanToast` gains an optional action label/callback; the existing look is unchanged when absent.
 
 ## Data and migrations
 

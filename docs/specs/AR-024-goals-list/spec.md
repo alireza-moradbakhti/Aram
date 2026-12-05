@@ -1,6 +1,6 @@
 # AR-024 · Goals list with progress arcs and streak badges
 
-- Issue: https://github.com/alireza-moradbakhti/Aram/issues/25
+- Issue: https://github.com/alireza-moradbakhti/Cash-man/issues/25
 - Phase / Sprint: Phase 3 Budgets & goals / Sprint 5
 - Estimate: 5 pts · P0
 - Branch: `feat/AR-024-goals-list` (stacked on `feat/AR-025-goal-editor-and-add-money-sheet` + AR-026 calculator)
@@ -39,7 +39,7 @@ no-op.
 - `GoalCardUi`: id, name, saved/target, fraction, percent, `deadlineLabel`
   ("31 Jan") or null, streakWeeks, isCompleted.
 - `GoalsScreen`: app bar (back, "Goals", new-goal plus), hero glass card
-  (saved total, target, bar, streak/pace lines), `AramSegmented` Active/Completed,
+  (saved total, target, bar, streak/pace lines), `CashmanSegmented` Active/Completed,
   section count, cards (ring + name + amounts + bar + "x% saved · due 31 Jan" /
   "No target date" + streak), New goal CTA, footnote.
 - Completed cards use a check tile instead of the ring and "Done" instead of a
@@ -48,7 +48,7 @@ no-op.
 - Accessibility: each card merges semantics into one sentence
   ("Laptop fund: 14,600,000 of 40,000,000 IRR, 37% saved, due 31 Jan, 4-week
   streak"); the ring carries `progressBarRangeInfo`.
-- Navigation: new `goals` destination in `AramApp`; dashboard Goal tile and any
+- Navigation: new `goals` destination in `CashmanApp`; dashboard Goal tile and any
   future entry navigate to it; cards navigate to `contribute/{id}`, plus/CTA to
   `goal-editor`.
 

@@ -1,6 +1,6 @@
 # AR-012 · Safe-to-spend calculator with a testable breakdown
 
-- Issue: https://github.com/alireza-moradbakhti/Aram/issues/13
+- Issue: https://github.com/alireza-moradbakhti/Cash-man/issues/13
 - Phase / Sprint: Phase 2 · Dashboard & insight / Sprint 3
 - Estimate: 3 pts · P0
 - Branch: `feat/AR-012-safe-to-spend`
@@ -34,7 +34,7 @@ on Android or the wall clock in tests.
 
 ## Technical design
 
-Package `com.aram.core.domain.safetospend` in `:core:domain`:
+Package `com.cashman.core.domain.safetospend` in `:core:domain`:
 
 - `SafeToSpendCalculator(clock: Clock)` — `calculate(month, income, spent,
   plannedBudgets, upcomingBills): SafeToSpend`.

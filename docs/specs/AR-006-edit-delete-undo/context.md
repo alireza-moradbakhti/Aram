@@ -16,7 +16,7 @@
 - `feature/transactions/.../AddTransactionViewModel.kt` — create-only, no SavedStateHandle yet.
 - `feature/transactions/.../AddTransactionScreen.kt` — sheet UI, header hardcodes "Add …".
 - `feature/transactions/.../TransactionsScreen.kt` — `TransactionRow` is not clickable.
-- `app/.../navigation/AramApp.kt` — single `add-transaction` route (line 228), shared snadbar (line 157), `isAddRoute`.
+- `app/.../navigation/CashmanApp.kt` — single `add-transaction` route (line 228), shared snadbar (line 157), `isAddRoute`.
 - `core/designsystem/.../component/Toast.kt` — text-only toast; needs optional action.
 - `feature/settings/.../SettingsScreen.kt` — `LogoutDialog` is the visual template for the delete confirmation.
 - Tests: `core/data/src/test/.../TestDoubles.kt` fakes (`FakeTransactionDao` line 124, `FakeLedgerWriteDao` line 421); `core/domain/.../TransactionTestData.kt` fake repository; `AddTransactionViewModelTest` local fake.

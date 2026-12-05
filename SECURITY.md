@@ -2,13 +2,13 @@
 
 ## Supported versions
 
-Aram is pre-1.0. Security fixes are applied to the latest commit on `main` and the most recent tagged release.
+Cash-man is pre-1.0. Security fixes are applied to the latest commit on `main` and the most recent tagged release.
 
 ## Reporting a vulnerability
 
 Please **do not open a public issue** for a security problem.
 
-Report it privately through GitHub's [security advisory form](https://github.com/alireza-moradbakhti/Aram/security/advisories/new). Include:
+Report it privately through GitHub's [security advisory form](https://github.com/alireza-moradbakhti/Cash-man/security/advisories/new). Include:
 
 - affected version or commit,
 - a description of the issue and its impact,

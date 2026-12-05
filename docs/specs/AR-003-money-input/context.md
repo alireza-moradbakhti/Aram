@@ -10,8 +10,8 @@
 - `core/money/.../Money.kt` — `ofMajor(BigDecimal)` uses `HALF_UP`; `majorUnits`.
 - `core/money/.../CurrencyCode.kt` — USD/EUR/GBP/AED/TRY (2), IRR/JPY (0).
 - `core/designsystem/.../component/Controls.kt` — button/field styling tokens.
-- `core/designsystem/.../Theme.kt` — `aramColors` (border, textDim, textFaint,
-  danger, surface1) and `AramTheme(darkTheme)`.
+- `core/designsystem/.../Theme.kt` — `cashmanColors` (border, textDim, textFaint,
+  danger, surface1) and `CashmanTheme(darkTheme)`.
 - Prototype: `.field` / `.amount-input` (workbench) and `.expense-amount` /
   `.amount-field` (add sheet, 34 sp/40 bold, bottom rule).
 

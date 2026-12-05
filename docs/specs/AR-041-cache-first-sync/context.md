@@ -12,7 +12,7 @@
 - `core/model/.../SyncState.kt` — status enum + state data class.
 - `core/domain/.../repository/LedgerSync.kt` — refresh contract.
 - `core/datastore/.../SyncMetadataStore.kt`, `SyncMetadataDataStore.kt`.
-- `core/database/.../AramDatabase.kt` (v2 + migration), `TransactionDao` sync
+- `core/database/.../CashmanDatabase.kt` (v2 + migration), `TransactionDao` sync
   queries, orphan sweeps in `CategoryDao` / `AccountDao`.
 - `core/data/.../mapper/LedgerSyncMappers.kt` — DTO → entity, icon/tone maps.
 - `core/data/.../repository/LedgerSyncRepositoryImpl.kt`.

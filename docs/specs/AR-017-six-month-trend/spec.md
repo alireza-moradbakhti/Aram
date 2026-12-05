@@ -1,6 +1,6 @@
 # AR-017 · Six-month trend chart on Canvas
 
-- Issue: https://github.com/alireza-moradbakhti/Aram/issues/18
+- Issue: https://github.com/alireza-moradbakhti/Cash-man/issues/18
 - Phase / Sprint: Phase 2 · Dashboard & insight / Sprint 4
 - Estimate: 3 pts · P1
 - Branch: `feat/AR-017-six-month-trend` (from `dev`)

@@ -1,6 +1,6 @@
 # AR-040 · Online auth flow and secure token session
 
-- Issue: https://github.com/alireza-moradbakhti/Aram/issues/43
+- Issue: https://github.com/alireza-moradbakhti/Cash-man/issues/43
 - Phase / Sprint: Phase 1 · Transactions core / Sprint 2
 - Estimate: 5 pts · P0
 - Branch: `feat/AR-040-online-auth-session` (stacked on `feat/AR-039-mock-api-fixtures`, PR #65)
@@ -27,7 +27,7 @@ token out of plain storage, or end a session.
 
 **Non-goals**
 
-- Refresh-token rotation: the Aram API has no refresh endpoint (see Decisions).
+- Refresh-token rotation: the Cash-man API has no refresh endpoint (see Decisions).
 - Password reset / change UI (backend endpoints exist; tracked separately).
 - Sync outbox warning on sign-out (AR-042 introduces the outbox; the warning
   lands with it).
@@ -134,6 +134,6 @@ only (no Room version bump).
 
 - AndroidKeyStore can fail on some OEM devices; a decrypt failure clears the
   token and returns to Welcome rather than crashing.
-- `POST /api/auth/login` returns `409` when the identity has no Aram profile;
+- `POST /api/auth/login` returns `409` when the identity has no Cash-man profile;
   mapped to a conflict message.
 - Sign-out wipe is destructive; the pending-outbox warning must ship with AR-042.

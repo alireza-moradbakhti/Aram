@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" width="1280" height="400" role="img" aria-labelledby="title desc">
-  <title id="title">Aram — save smarter, spend calmer</title>
-  <desc id="desc">Aram brand banner: the safe-to-spend card on a calm dark teal background.</desc>
+  <title id="title">Cash-man — save smarter, spend calmer</title>
+  <desc id="desc">Cash-man brand banner: the safe-to-spend card on a calm dark teal background.</desc>
 
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
@@ -41,8 +41,7 @@
     <circle cx="24.5" cy="30.5" r="1.8" fill="#06281E"/>
   </g>
 
-  <text x="88" y="222" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="94" font-weight="700" letter-spacing="-3" fill="#F3F8F5">Aram</text>
-  <text x="330" y="212" font-family="Tahoma, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="32" fill="#8FB5A7" opacity="0.75">آرام</text>
+  <text x="88" y="222" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="94" font-weight="700" letter-spacing="-3" fill="#F3F8F5">Cash-man</text>
 
   <text x="90" y="266" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="25" fill="#A7BDB4">Save smarter. Spend calmer.</text>
 

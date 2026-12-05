@@ -14,12 +14,12 @@
 - `core/domain/.../goal/GoalPaceCalculator.kt` — streaks, weekly average,
   projection, `onTrackForDeadline`.
 - `core/model/.../SavingsGoal.kt`, `GoalContribution.kt`.
-- `core/designsystem` — `GlassCard`, `AramRing`, `AramBar`, `AramSegmented`,
-  `AramSectionHeader`, `AramAppBar`, `AramIconButton`, `AramPrimaryButton`,
-  `AramChip`, `formatMinor`.
+- `core/designsystem` — `GlassCard`, `CashmanRing`, `CashmanBar`, `CashmanSegmented`,
+  `CashmanSectionHeader`, `CashmanAppBar`, `CashmanIconButton`, `CashmanPrimaryButton`,
+  `CashmanChip`, `formatMinor`.
 - `feature/budgets/.../BudgetsScreen.kt` — card/hero/skeleton patterns to mirror.
 - `feature/goals/.../GoalRoutes.kt` — `goalEditorRoute()`, `contributeRoute(id)`.
-- `app/.../AramApp.kt` — sheet routes already wired; add the `goals` destination.
+- `app/.../CashmanApp.kt` — sheet routes already wired; add the `goals` destination.
 - `feature/dashboard/.../DashboardScreen.kt` — `ActionTile` Goal tile is a no-op;
   add `onOpenGoals`.
 

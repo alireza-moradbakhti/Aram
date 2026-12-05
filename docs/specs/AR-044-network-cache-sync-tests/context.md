@@ -9,9 +9,9 @@
 
 ## Relevant code
 
-- `core/database/src/main/java/com/aram/core/database/AramDatabase.kt` —
+- `core/database/src/main/java/com/cashman/core/database/CashmanDatabase.kt` —
   `MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATIONS`.
-- `core/database/schemas/com.aram.core.database.AramDatabase/{1,2,3}.json` —
+- `core/database/schemas/com.cashman.core.database.CashmanDatabase/{1,2,3}.json` —
   exported schemas (the tests rebuild old versions from these).
 - `core/database/.../dao/SyncOutboxDao.kt` — due/attempts/retry/discard API.
 - `core/database/.../dao/LedgerWriteDao.kt` — atomic write + enqueue.

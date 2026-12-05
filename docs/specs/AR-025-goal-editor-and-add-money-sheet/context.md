@@ -17,9 +17,9 @@
   top radius, drag handle, `imePadding` + scroll), date picker, delete dialog.
 - `feature/budgets/.../BudgetsViewModel.kt` + tests — Hilt VM, `Clock` inject,
   `StandardTestDispatcher` + `Dispatchers.setMain` test pattern.
-- `core/designsystem` — `AmountTextField` (large variant), `AramPrimaryButton`,
-  `AramIconButton`, `AramChip`, `SubmitState`, `formatMinor`, `AramIcons`.
-- `app/.../AramApp.kt` — `MainScaffold` hides bottom bar/FAB for sheet routes.
+- `core/designsystem` — `AmountTextField` (large variant), `CashmanPrimaryButton`,
+  `CashmanIconButton`, `CashmanChip`, `SubmitState`, `formatMinor`, `CashmanIcons`.
+- `app/.../CashmanApp.kt` — `MainScaffold` hides bottom bar/FAB for sheet routes.
 
 ## Conventions
 
@@ -45,7 +45,7 @@
   column and adding one is out of scope here; the contribute note is stored.
 - Archive instead of hard delete, matching the repository contract.
 - Type chips use icon keys `laptop`, `phone`, `trip`, `shield`; the trip icon
-  is a new `plane` vector in `AramIcons`.
+  is a new `plane` vector in `CashmanIcons`.
 
 ## Verification log
 

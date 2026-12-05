@@ -8,22 +8,22 @@
 
 ## Relevant code
 
-- `core/database/src/main/java/com/aram/core/database/dao/AccountDao.kt` —
+- `core/database/src/main/java/com/cashman/core/database/dao/AccountDao.kt` —
   existing account queries; `findById` pattern for user + tombstone scoping.
-- `core/database/src/main/java/com/aram/core/database/dao/TransactionDao.kt` —
+- `core/database/src/main/java/com/cashman/core/database/dao/TransactionDao.kt` —
   ledger queries; `deletedAt IS NULL` convention, `occurredAt` indexes.
-- `core/database/src/main/java/com/aram/core/database/entity/AccountEntity.kt` —
+- `core/database/src/main/java/com/cashman/core/database/entity/AccountEntity.kt` —
   `openingBalanceMinor`, `currencyCode`, `archived`.
-- `core/database/src/main/java/com/aram/core/database/entity/TransactionEntity.kt` —
+- `core/database/src/main/java/com/cashman/core/database/entity/TransactionEntity.kt` —
   `type` string (`INCOME|EXPENSE|TRANSFER`), `amountMinor`, `transferGroupId`,
   `deletedAt`, `pendingPush`.
-- `core/model/src/main/java/com/aram/core/model/Account.kt` — domain account.
-- `core/data/src/main/java/com/aram/core/data/repository/TransactionRepositoryImpl.kt` —
+- `core/model/src/main/java/com/cashman/core/model/Account.kt` — domain account.
+- `core/data/src/main/java/com/cashman/core/data/repository/TransactionRepositoryImpl.kt` —
   session scoping (`session.userId.flatMapLatest`), `catch` → empty/null +
   `flowOn(dispatchers.io)` policy to mirror.
-- `core/data/src/main/java/com/aram/core/data/mapper/TransactionMappers.kt` —
+- `core/data/src/main/java/com/cashman/core/data/mapper/TransactionMappers.kt` —
   entity → model mappers live here.
-- `core/data/src/main/java/com/aram/core/data/di/DataModule.kt` — `@Binds`
+- `core/data/src/main/java/com/cashman/core/data/di/DataModule.kt` — `@Binds`
   registry for repository interfaces.
 - `docs/SPEC.md` §6 — transactions table (`amountMinor` positive,
   `transferGroupId` links the pair) and derived values

@@ -1,6 +1,6 @@
 # AR-039 · Mock API and auth fixtures for alpha
 
-- Issue: https://github.com/alireza-moradbakhti/Aram/issues/42
+- Issue: https://github.com/alireza-moradbakhti/Cash-man/issues/42
 - Phase / Sprint: Phase 1 · Online transactions core / Sprint 1
 - Estimate: 3 pts · P0
 - Branch: `feat/AR-039-mock-api-fixtures`
@@ -44,14 +44,14 @@ alpha has nothing to talk to.
       `{items}`) work end-to-end against in-memory state.
 - [x] Failure scenarios (offline, server error, unauthorized, slow) are
       selectable at runtime, alpha/debug only.
-- [x] Mock data never ships in beta/prod: `ARAM_API_MODE=remote` is the default
+- [x] Mock data never ships in beta/prod: `CASHMAN_API_MODE=remote` is the default
       outside alpha and release builds reject `mock`.
 - [x] No real network path is used while the mock is active (one Hilt binding).
 - [x] `./gradlew :app:assembleAlphaDebug test` passes.
 
 ## Technical design
 
-### Wire contract (source of truth: `Aram-Api/src/Aram.Api/Contracts/AramContracts.cs`)
+### Wire contract (source of truth: `Aram-Api/src/Cash-man.Api/Contracts/CashmanContracts.cs`)
 
 - Base URL is the host only; [EndpointProvider] adds `/api`.
 - JSON: camelCase, unknown keys ignored, nulls omitted on encode.
@@ -78,7 +78,7 @@ alpha has nothing to talk to.
 - `dto/` — one file per resource mirroring the C# contracts.
 - `api/SafeApiCall` — parses `Result<T>` and bare bodies; maps HTTP status and
   both error shapes into `ApiError`.
-- `http/AramClientPlugin` — headers and bearer token; `TokenProvider` now only
+- `http/CashmanClientPlugin` — headers and bearer token; `TokenProvider` now only
   supplies a token and reports unauthorized.
 - `mock/` — `MockApiEngine` (routing, latency, scenarios), `MockApiStore`
   (seeded in-memory ledger, pure and unit-testable), `MockScenario`.
@@ -93,7 +93,7 @@ section while debug builds can also switch it. The mock is only constructed when
 
 ### Fixtures
 
-Demo user `demo@aram.app` / `demo1234`, three accounts (Cash default, Card,
+Demo user `demo@cashman.app` / `demo1234`, three accounts (Cash default, Card,
 Auto-pay), the ten backend categories (expense + salary), ~30 transactions over
 three UTC months, two budgets, two goals, one unread notification.
 

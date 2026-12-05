@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.aram.feature.transactions"
+    namespace = "com.cashman.feature.transactions"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2

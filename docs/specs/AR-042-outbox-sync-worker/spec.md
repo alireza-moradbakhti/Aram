@@ -1,6 +1,6 @@
 # AR-042 · Offline write outbox and sync worker
 
-- Issue: https://github.com/alireza-moradbakhti/Aram/issues/45
+- Issue: https://github.com/alireza-moradbakhti/Cash-man/issues/45
 - Phase / Sprint: Phase 1 · Transactions core / Sprint 3
 - Estimate: 8 pts · P0
 - Branch: `feat/AR-042-outbox-sync-worker` (stacked on `feat/AR-041-cache-first-sync`)
@@ -65,7 +65,7 @@ Data flow
    (offline/timeout/5xx/429) → attempts + 1, backoff, stop the run (strict FIFO);
    unauthorized → stop.
 3. `SyncOutboxWorker` (`@HiltWorker`) flushes once and returns retry/success;
-   `WorkManagerOutboxTrigger` enqueues unique work `aram-outbox-sync` with
+   `WorkManagerOutboxTrigger` enqueues unique work `cashman-outbox-sync` with
    `ExistingWorkPolicy.KEEP`, connected constraint and 30 s exponential backoff.
 4. Activity observes `OutboxSync.snapshot` (pending/failed counts) and shows a
    "Queued" label on rows with `pendingPush`, plus a banner: pending → "Sync

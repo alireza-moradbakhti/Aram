@@ -20,12 +20,12 @@
   `WorkManagerOutboxTrigger.kt` — unique work with connected constraint.
 - `feature/transactions/.../TransactionsViewModel.kt` — combines ledger month,
   `LedgerSync.state` and `OutboxSync.snapshot`; `onRefresh` flushes first.
-- `app/.../AramApplication.kt` — `Configuration.Provider` + app-start schedule.
+- `app/.../CashmanApplication.kt` — `Configuration.Provider` + app-start schedule.
 
 ## Conventions
 
 - Follows AR-040/041 patterns: fixed `Clock` injection, `safeApiCall`,
-  `AramJson`, no `!!` (gradle `verifyNoNotNullAssertions`).
+  `CashmanJson`, no `!!` (gradle `verifyNoNotNullAssertions`).
 - No logging of note/amount/payload contents.
 - `SyncOutboxEntity` payload is the wire DTO, so retries are self-contained.
 

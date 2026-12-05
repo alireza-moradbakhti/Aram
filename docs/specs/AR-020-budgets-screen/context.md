@@ -16,12 +16,12 @@
 - `feature/budgets/build.gradle.kts` — hilt/ksp plugins, test options
   (`isIncludeAndroidResources`), domain/money/lifecycle/hilt deps, unit-test
   deps (coroutines-test, compose-ui-test-junit4, robolectric).
-- `core/designsystem/.../Controls.kt` — `AramMonthNav` optional
+- `core/designsystem/.../Controls.kt` — `CashmanMonthNav` optional
   `onCurrentMonth` (shared with Transactions; default null keeps old behavior).
-- `app/.../navigation/AramApp.kt` — Budgets tab now hosts `BudgetsRoute`,
+- `app/.../navigation/CashmanApp.kt` — Budgets tab now hosts `BudgetsRoute`,
   placeholder snackbars until AR-021.
 - Pattern follow: `feature/transactions` (repository + ViewModel + Robolectric
-  tests), `GlassCard`, `AramPrimaryButton`, `AramChip`.
+  tests), `GlassCard`, `CashmanPrimaryButton`, `CashmanChip`.
 
 ## Conventions
 
@@ -36,7 +36,7 @@
 ## Dependencies
 
 - AR-019 `BudgetRepository` / `BudgetProgress` / `BudgetRow` contracts.
-- Design source: `Desktop\Project\Designs\Aram` — budgets phone block plus
+- Design source: `Desktop\Project\Designs\Cash-man` — budgets phone block plus
   `.glass`, `.budget-hero`, `.budget-item`, `.bar`, `.chip-*`, `.tiny`.
 
 ## Decisions log
@@ -48,7 +48,7 @@
 - `daysLeft` for past months is 0 and the card shows `Month ended` instead of a
   daily allowance.
 - Category count ("N active") uses the design's `.tiny` treatment (11sp, faint)
-  rather than `AramSectionHeader`'s green action link — the shared header is
+  rather than `CashmanSectionHeader`'s green action link — the shared header is
   for tappable actions ("See all").
 - Create/settings/row taps are wired to placeholder snackbars; AR-021 replaces
   them with the editor.
@@ -61,7 +61,7 @@
 - Full CI-equivalent: `./gradlew :app:assembleAlphaDebug test
   -PbuildDate=20261128 --console=plain` — see PR checks / run below.
 - Device (emulator-5554, Pixel 9 Pro AVD, Android 16, app
-  `com.aram.app.alpha.debug`, demo account):
+  `com.cashman.app.alpha.debug`, demo account):
   - Content dark/light: totals 7,600,000 / 6,259,000 / 1,341,000, near-limit
     chip, rows Bills 85% near, Dining 113% over by 160,000, Groceries 69%,
     Subscriptions 66%, Transport 88% near, ≈447,000/day, 18% remaining.

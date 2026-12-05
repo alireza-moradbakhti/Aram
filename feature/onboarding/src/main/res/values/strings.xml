@@ -3,7 +3,7 @@
     <string name="welcome_brand_sub">money, gently</string>
     <string name="welcome_headline_prefix">"Know what you can spend, "</string>
     <string name="welcome_headline_accent">every day.</string>
-    <string name="welcome_lead">Aram turns your salary into one calm daily number — offline, private, and in your currency.</string>
+    <string name="welcome_lead">Cash-man turns your salary into one calm daily number — offline, private, and in your currency.</string>
     <string name="welcome_preview_label">SAFE TO SPEND</string>
     <string name="welcome_preview_amount">12,400,000</string>
     <string name="welcome_preview_days">22 days left</string>
@@ -61,7 +61,7 @@
 
     <string name="welcome_get_started">Get started</string>
 
-    <string name="splash_tag">Aram</string>
+    <string name="splash_tag">Cash-man</string>
     <string name="splash_tagline">money, gently</string>
     <string name="splash_copy">Preparing your month…</string>
     <string name="splash_foot">Private · offline-first</string>
@@ -76,9 +76,9 @@
     <string name="onboarding_next">Continue</string>
     <string name="onboarding_start">Get started</string>
     <string name="onboarding_title_1">See your month in one glance</string>
-    <string name="onboarding_body_1">Aram rolls income, bills and budgets into a single safe-to-spend number, refreshed every morning.</string>
+    <string name="onboarding_body_1">Cash-man rolls income, bills and budgets into a single safe-to-spend number, refreshed every morning.</string>
     <string name="onboarding_title_2">Budgets that warn you early</string>
-    <string name="onboarding_body_2">Each category gets a quiet guardrail. Aram nudges you two weeks out, while you can still change the month.</string>
+    <string name="onboarding_body_2">Each category gets a quiet guardrail. Cash-man nudges you two weeks out, while you can still change the month.</string>
     <string name="onboarding_title_3">Your data, only yours</string>
     <string name="onboarding_body_3">Everything stays on this device by default. Turn on encrypted sync later — it copies, never replaces.</string>
     <string name="onboarding_chip_expense">−180,000 · Food</string>

@@ -7,7 +7,7 @@
 
 ## Relevant code
 
-- `core/domain/src/main/java/com/aram/core/domain/repository/AuthRepository.kt` —
+- `core/domain/src/main/java/com/cashman/core/domain/repository/AuthRepository.kt` —
   the existing contract style: `Flow` for observation, `Outcome` for writes.
 - `core/model/.../Transaction.kt` — `id`, account, optional category, type,
   positive `amountMinor`, currency, `occurredAt`, note, transfer/recurring ids.

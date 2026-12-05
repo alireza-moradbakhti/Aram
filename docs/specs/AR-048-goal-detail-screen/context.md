@@ -16,10 +16,10 @@
   zone, delegates pace to `GoalPaceCalculator`.
 - `feature/goals/.../GoalDetailScreen.kt` — new stateless screen.
 - `feature/goals/.../GoalsScreen.kt` — card callback renamed `onOpenGoal`.
-- `app/.../navigation/AramApp.kt` — detail composable, hidden chrome, card
+- `app/.../navigation/CashmanApp.kt` — detail composable, hidden chrome, card
   opens the detail instead of the sheet.
-- `core/designsystem/.../component` — `AramRing`, `AmountText`, `ProgressBar`,
-  `SectionHeader`, `GlassCard`, `AramChip`.
+- `core/designsystem/.../component` — `CashmanRing`, `AmountText`, `ProgressBar`,
+  `SectionHeader`, `GlassCard`, `CashmanChip`.
 
 ## Conventions
 

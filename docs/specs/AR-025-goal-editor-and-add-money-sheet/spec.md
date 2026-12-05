@@ -1,6 +1,6 @@
 # AR-025 · Add-money sheet and goal editor
 
-- Issue: https://github.com/alireza-moradbakhti/Aram/issues/26
+- Issue: https://github.com/alireza-moradbakhti/Cash-man/issues/26
 - Phase / Sprint: Phase 3 · Budgets & goals / Sprint 5
 - Estimate: 3 pts · P0
 - Branch: feat/AR-025-goal-editor-and-add-money-sheet
@@ -58,7 +58,7 @@ create, edit, and archive goals.
 ### Navigation
 
 - `goal-editor?goalId={goalId}` and `contribute/{goalId}` are registered in
-  `AramApp` as sheet routes: the bottom bar and FAB hide while they are open.
+  `CashmanApp` as sheet routes: the bottom bar and FAB hide while they are open.
 - Entry points (goal cards, "New goal", "Add money") arrive with AR-024; the
   routes and callbacks are ready for it.
 

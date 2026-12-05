@@ -1,6 +1,6 @@
 # AR-011 · Repository and ViewModel tests with Turbine
 
-- Issue: https://github.com/alireza-moradbakhti/Aram/issues/12
+- Issue: https://github.com/alireza-moradbakhti/Cash-man/issues/12
 - Phase / Sprint: Phase 1 · Transactions core / Sprint 2
 - Estimate: 3 pts · P1
 - Branch: `test/AR-011-turbine-tests`

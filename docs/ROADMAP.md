@@ -1,8 +1,8 @@
 # Roadmap & delivery plan
 
-This is how Aram gets from a skeleton to a real product. Work is sliced into six
+This is how Cash-man gets from a skeleton to a real product. Work is sliced into six
 two-week sprints; every task is a GitHub issue on the
-[project board](https://github.com/alireza-moradbakhti/Aram/projects) with
+[project board](https://github.com/alireza-moradbakhti/Cash-man/projects) with
 acceptance criteria.
 
 - **Cadence:** 2-week sprints, 6–8 issues each, roughly 20–25 focused hours per sprint.

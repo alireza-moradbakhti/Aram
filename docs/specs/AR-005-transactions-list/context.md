@@ -14,7 +14,7 @@
 - `core/model/.../Transaction.kt`, `Account.kt`, `Category.kt` — record shapes.
 - `core/money/.../CurrencyCode.kt` — fraction digits per currency.
 - `core/designsystem/.../text/MoneyFormat.kt` — integer formatting helpers.
-- `core/designsystem/.../component/Controls.kt` — `MoneyLabel`, `AramMonthNav`, `AramSegmented`, `AramPrimaryButton`.
+- `core/designsystem/.../component/Controls.kt` — `MoneyLabel`, `CashmanMonthNav`, `CashmanSegmented`, `CashmanPrimaryButton`.
 - `feature/transactions/.../TransactionsScreen.kt` — demo screen to replace.
 - `feature/transactions/.../AddTransactionScreen.kt` — `categoryIcon` mapping to share.
 - Design: `Designs/Aram/index.html` Activity screen (month nav, scope pills,

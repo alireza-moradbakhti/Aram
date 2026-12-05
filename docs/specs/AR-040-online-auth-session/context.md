@@ -10,20 +10,20 @@
 
 | Area | Path |
 | --- | --- |
-| Domain contract | `core/domain/src/main/java/com/aram/core/domain/repository/AuthRepository.kt` |
-| Repository | `core/data/src/main/java/com/aram/core/data/repository/AuthRepositoryImpl.kt` |
-| Defaults | `core/data/src/main/java/com/aram/core/data/defaults/DefaultData.kt` |
-| Session id | `core/datastore/src/main/java/com/aram/core/datastore/SessionDataStore.kt` |
-| HTTP client | `core/network/src/main/kotlin/com/aram/core/network/http/AramHttpClient.kt`, `AramClientPlugin.kt`, `TokenProvider.kt` |
-| Calls | `core/network/src/main/kotlin/com/aram/core/network/api/SafeApiCall.kt` |
-| DTOs | `core/network/src/main/kotlin/com/aram/core/network/dto/AuthDtos.kt`, `ProfileDtos.kt` |
-| Mock backend | `core/network/src/main/kotlin/com/aram/core/network/mock/MockApiEngine.kt`, `MockApiStore.kt` |
-| DI | `app/src/main/java/com/aram/app/di/NetworkModule.kt`, `core/data/src/main/java/com/aram/core/data/di/DataModule.kt` |
-| Onboarding | `feature/onboarding/src/main/java/com/aram/feature/onboarding/presentation/` |
-| Session VM | `app/src/main/java/com/aram/app/session/MainViewModel.kt` |
+| Domain contract | `core/domain/src/main/java/com/cashman/core/domain/repository/AuthRepository.kt` |
+| Repository | `core/data/src/main/java/com/cashman/core/data/repository/AuthRepositoryImpl.kt` |
+| Defaults | `core/data/src/main/java/com/cashman/core/data/defaults/DefaultData.kt` |
+| Session id | `core/datastore/src/main/java/com/cashman/core/datastore/SessionDataStore.kt` |
+| HTTP client | `core/network/src/main/kotlin/com/cashman/core/network/http/CashmanHttpClient.kt`, `CashmanClientPlugin.kt`, `TokenProvider.kt` |
+| Calls | `core/network/src/main/kotlin/com/cashman/core/network/api/SafeApiCall.kt` |
+| DTOs | `core/network/src/main/kotlin/com/cashman/core/network/dto/AuthDtos.kt`, `ProfileDtos.kt` |
+| Mock backend | `core/network/src/main/kotlin/com/cashman/core/network/mock/MockApiEngine.kt`, `MockApiStore.kt` |
+| DI | `app/src/main/java/com/cashman/app/di/NetworkModule.kt`, `core/data/src/main/java/com/cashman/core/data/di/DataModule.kt` |
+| Onboarding | `feature/onboarding/src/main/java/com/cashman/feature/onboarding/presentation/` |
+| Session VM | `app/src/main/java/com/cashman/app/session/MainViewModel.kt` |
 | Design source | `Desktop/Project/Designs/Aram/index.html` lines 1129–1245 (Sign up, Log in) |
 
-Backend: `Desktop/Project/Root/Aram-Api/src/Aram.Api/Features/Auth/AuthEndpoints.cs`.
+Backend: `Desktop/Project/Root/Aram-Api/src/Cash-man.Api/Features/Auth/AuthEndpoints.cs`.
 
 ## Conventions
 
@@ -66,10 +66,10 @@ Backend: `Desktop/Project/Root/Aram-Api/src/Aram.Api/Features/Auth/AuthEndpoints
 ## Verification log
 
 - `./gradlew :app:assembleAlphaDebug test -PbuildDate=20261121` — pass in 33s.
-  - `aram-alpha-debug-1-20261121.apk` (17.5 MB) produced.
+  - `cashman-alpha-debug-1-20261121.apk` (17.5 MB) produced.
   - `:core:data` — `AuthRepositoryImplTest` 10/10.
   - `:feature:onboarding` — `WelcomeViewModelTest` 12/12.
-  - `:app` — `MainViewModelTest` 4/4, `AramIconsTest`, `ExampleUnitTest`.
+  - `:app` — `MainViewModelTest` 4/4, `CashmanIconsTest`, `ExampleUnitTest`.
 - Fix found during verification: `:app` did not depend on `:core:datastore`
   directly, so KSP could not resolve `SessionTokenStore` in `SessionModule`.
   Added an explicit `implementation(project(":core:datastore"))`; `:core:data`
@@ -78,7 +78,7 @@ Backend: `Desktop/Project/Root/Aram-Api/src/Aram.Api/Features/Auth/AuthEndpoints
   CI previously skipped stacked PRs because `ci.yml` only triggered for
   `main`/`dev`; the trigger now covers feature/fix/chore/docs/test bases.
 - Device sheet on emulator-5554 (Android 16), stacked integration build:
-  - Signed out to a local profile, then signed in as `demo@aram.app` — session
+  - Signed out to a local profile, then signed in as `demo@cashman.app` — session
     restored, header switched from "Local profile" to the account name, ledger
     pulled from the mock backend (13 entries).
   - Signed-in add of 250,000 IRR — `POST /api/sync/push` 200, queued counter

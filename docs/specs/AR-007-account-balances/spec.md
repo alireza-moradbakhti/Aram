@@ -1,6 +1,6 @@
 # AR-007 · Derive account balances
 
-- Issue: https://github.com/alireza-moradbakhti/Aram/issues/8
+- Issue: https://github.com/alireza-moradbakhti/Cash-man/issues/8
 - Phase / Sprint: Phase 1 · Transactions core / Sprint 2
 - Estimate: 3 pts · P0
 - Branch: `feat/AR-007-account-balances` (from `dev` @ `58277b5`)

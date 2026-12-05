@@ -1,6 +1,6 @@
 # AR-004 · Add-transaction screen
 
-- Issue: https://github.com/alireza-moradbakhti/Aram/issues/5
+- Issue: https://github.com/alireza-moradbakhti/Cash-man/issues/5
 - Phase / Sprint: Phase 1 · Transactions core / Sprint 1
 - Estimate: 5 pts · P0
 - Branch: feat/AR-004-add-transaction (stacked on AR-001 + AR-002 + AR-003)
@@ -45,11 +45,11 @@ validates with domain rules and persists through `CreateTransaction`.
   inline, Material date picker for the day, note limited to 80 chars.
 - `AddTransactionRoute` hosts the state, renders the stateless screen inside a
   `ModalBottomSheet` (prototype presentation), and signals `onSaved` once.
-- `AramApp` gains an `add-transaction` destination: bottom bar and FAB hide
+- `CashmanApp` gains an `add-transaction` destination: bottom bar and FAB hide
   there, Home and Activity FABs navigate to it, saving pops back to Activity
   and shows a snackbar.
-- `AramToast` (`:core:designsystem`) renders that snackbar as the prototype's
-  dark pill toast in both themes; `AramApp` hosts it through `SnackbarHost`.
+- `CashmanToast` (`:core:designsystem`) renders that snackbar as the prototype's
+  dark pill toast in both themes; `CashmanApp` hosts it through `SnackbarHost`.
 
 ## Data and migrations
 

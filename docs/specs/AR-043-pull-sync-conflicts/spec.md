@@ -1,6 +1,6 @@
 # AR-043 · Pull sync, conflicts, and tombstones
 
-- Issue: https://github.com/alireza-moradbakhti/Aram/issues/46
+- Issue: https://github.com/alireza-moradbakhti/Cash-man/issues/46
 - Phase / Sprint: Phase 1 · Online transactions core / Sprint 3
 - Estimate: 5 pts · P0
 - Branch: `feat/AR-042-outbox-sync-worker` (stacked on AR-042; AR-043 commits on top)
@@ -68,7 +68,7 @@ Data flow (`LedgerSyncRepositoryImpl.runSync`)
 
 Background: `LedgerSyncWorker` (`@HiltWorker`) calls `syncNow()` and retries on
 failure. `SyncScheduler` enqueues a unique 15-minute periodic work
-(`aram-ledger-sync`) and a one-shot on app start (`aram-ledger-sync-now`), both
+(`cashman-ledger-sync`) and a one-shot on app start (`cashman-ledger-sync-now`), both
 with a connected-network constraint.
 
 Settings: `SettingsViewModel` combines `LedgerSync.state` and

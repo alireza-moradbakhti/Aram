@@ -1,6 +1,6 @@
 # AR-038 · Network client, API config, and error mapping
 
-- Issue: https://github.com/alireza-moradbakhti/Aram/issues/41
+- Issue: https://github.com/alireza-moradbakhti/Cash-man/issues/41
 - Phase / Sprint: Phase 1 · Online transactions core / Sprint 1
 - Estimate: 5 pts · P0 · Size L
 - Branch: `chore/AR-038-network-client-api-config-and-error-mapping`
@@ -59,7 +59,7 @@ Copied verbatim from the issue; tick as they land.
 - [x] A test asserts the logging interceptor output contains no token, email,
       amount, note, or body.
 - [x] Auth interceptor refreshes exactly once on 401 and does not loop.
-- [x] Alpha boots with `ARAM_API_MODE=mock` and makes zero real network calls
+- [x] Alpha boots with `CASHMAN_API_MODE=mock` and makes zero real network calls
       (device pass in airplane mode: no sockets, no network log lines).
 - [x] `alphaDebug` with `remote` mode resolves
       `https://test-myendpoint/api/v1/auth/login`; `beta*` and `prodDebug`
@@ -74,7 +74,7 @@ Copied verbatim from the issue; tick as they land.
 ### Module layout
 
 `:core:network` — Android library container (like `:core:logging`, KMP
-migration stays K1), `namespace com.aram.core.network`, sources under
+migration stays K1), `namespace com.cashman.core.network`, sources under
 `src/main/kotlin`. Plugins: `android-library`, `kotlin-serialization`.
 Dependencies: `:core:model`, `:core:logging`, ktor-client-core,
 ktor-client-content-negotiation, ktor-serialization-kotlinx-json,
@@ -85,7 +85,7 @@ No Hilt, no Compose, no `android.*` imports.
 api/         ApiResult, ApiError, ApiMeta, safeApiCall, ApiError-to-AppError
 config/      ApiEnvironment, ApiMode, ApiConfig, EndpointProvider
 dto/         one file per resource + envelope + sync payloads
-http/        AramHttpClient factory, auth/idempotency/log interceptors,
+http/        CashmanHttpClient factory, auth/idempotency/log interceptors,
              TokenProvider seam, sanitized NetworkLog
 ```
 
@@ -100,8 +100,8 @@ http/        AramHttpClient factory, auth/idempotency/log interceptors,
   `"$baseUrl/api/v1/auth/login"`. No host or path prefix appears in Kotlin
   outside this file.
 - Hosts live in `gradle.properties`:
-  `aram.api.stageBaseUrl=https://test-myendpoint`,
-  `aram.api.prodBaseUrl=https://myendpoint` (placeholders until DNS exists).
+  `cashman.api.stageBaseUrl=https://test-myendpoint`,
+  `cashman.api.prodBaseUrl=https://myendpoint` (placeholders until DNS exists).
 
 ### Build configuration matrix
 
@@ -115,8 +115,8 @@ single flavor cannot drift from its build type.
 | prodDebug | stage | remote | stage host |
 | prodRelease | production | remote | prod host |
 
-Overrides: `ARAM_API_MODE` / `-PapiMode` (`mock|remote`) for every variant;
-`ARAM_API_BASE_URL` only for debug variants (sets `allowCleartext = true`).
+Overrides: `CASHMAN_API_MODE` / `-PapiMode` (`mock|remote`) for every variant;
+`CASHMAN_API_BASE_URL` only for debug variants (sets `allowCleartext = true`).
 
 Safety rails, checked during configuration for the variant being assembled
 (task names are matched, so `assembleAlphaDebug` is never blocked by an

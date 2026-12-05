@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Check the [project board](https://github.com/alireza-moradbakhti/Aram/projects) and [docs/SPEC.md](https://github.com/alireza-moradbakhti/Aram/blob/main/docs/SPEC.md) first — the idea may already be planned.
+        Check the [project board](https://github.com/alireza-moradbakhti/Cash-man/projects) and [docs/SPEC.md](https://github.com/alireza-moradbakhti/Cash-man/blob/main/docs/SPEC.md) first — the idea may already be planned.
 
   - type: textarea
     id: problem

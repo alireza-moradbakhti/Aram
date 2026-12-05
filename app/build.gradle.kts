@@ -10,14 +10,14 @@ plugins {
     alias(libs.plugins.hilt)
 }
 
-val appVersionName = providers.gradleProperty("aram.versionName").getOrElse("0.1.0")
-val appVersionCode = providers.gradleProperty("aram.versionCode").getOrElse("1").toInt()
+val appVersionName = providers.gradleProperty("cashman.versionName").getOrElse("0.1.0")
+val appVersionCode = providers.gradleProperty("cashman.versionCode").getOrElse("1").toInt()
 val buildDate = providers.gradleProperty("buildDate")
     .getOrElse(LocalDate.now().format(DateTimeFormatter.BASIC_ISO_DATE))
 
 // Contract hosts are build configuration, never Kotlin constants.
-val stageBaseUrl = providers.gradleProperty("aram.api.stageBaseUrl").get()
-val prodBaseUrl = providers.gradleProperty("aram.api.prodBaseUrl").get()
+val stageBaseUrl = providers.gradleProperty("cashman.api.stageBaseUrl").get()
+val prodBaseUrl = providers.gradleProperty("cashman.api.prodBaseUrl").get()
 
 // .env and local.properties are gitignored; environment variables take precedence.
 val localSecrets = Properties().apply {
@@ -29,12 +29,12 @@ val localSecrets = Properties().apply {
 fun secret(name: String): String? =
     providers.environmentVariable(name).orNull ?: localSecrets.getProperty(name)
 
-val releaseKeystore = secret("ARAM_KEYSTORE_PATH")
+val releaseKeystore = secret("CASHMAN_KEYSTORE_PATH")
     ?.let(::file)
     ?.takeIf { it.exists() }
 
 android {
-    namespace = "com.aram.app"
+    namespace = "com.cashman.app"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2
@@ -42,7 +42,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.aram.app"
+        applicationId = "com.cashman.app"
         minSdk = 26
         targetSdk = 36
         versionCode = appVersionCode
@@ -50,16 +50,16 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "BUILD_DATE", "\"$buildDate\"")
-        manifestPlaceholders["appName"] = "Aram"
+        manifestPlaceholders["appName"] = "Cash-man"
     }
 
     signingConfigs {
         if (releaseKeystore != null) {
             create("release") {
                 storeFile = releaseKeystore
-                storePassword = secret("ARAM_KEYSTORE_PASSWORD")
-                keyAlias = secret("ARAM_KEY_ALIAS")
-                keyPassword = secret("ARAM_KEY_PASSWORD")
+                storePassword = secret("CASHMAN_KEYSTORE_PASSWORD")
+                keyAlias = secret("CASHMAN_KEY_ALIAS")
+                keyPassword = secret("CASHMAN_KEY_PASSWORD")
             }
         }
     }
@@ -88,8 +88,7 @@ android {
             dimension = "stage"
             applicationIdSuffix = ".alpha"
             versionNameSuffix = "-alpha"
-            // Launcher label stays "Aram" across stages; the alpha icon carries the marker.
-            manifestPlaceholders["appName"] = "Aram"
+            manifestPlaceholders["appName"] = "Cash-man"
             buildConfigField("String", "BUILD_STAGE", "\"alpha\"")
             buildConfigField("boolean", "IS_PRE_RELEASE", "true")
         }
@@ -97,13 +96,13 @@ android {
             dimension = "stage"
             applicationIdSuffix = ".beta"
             versionNameSuffix = "-beta"
-            manifestPlaceholders["appName"] = "Aram Beta"
+            manifestPlaceholders["appName"] = "Cash-man Beta"
             buildConfigField("String", "BUILD_STAGE", "\"beta\"")
             buildConfigField("boolean", "IS_PRE_RELEASE", "true")
         }
         create("prod") {
             dimension = "stage"
-            manifestPlaceholders["appName"] = "Aram"
+            manifestPlaceholders["appName"] = "Cash-man"
             buildConfigField("String", "BUILD_STAGE", "\"prod\"")
             buildConfigField("boolean", "IS_PRE_RELEASE", "false")
         }
@@ -123,6 +122,12 @@ android {
         // AGP 9.5's release lint tool (32.5.1) is not yet published; revisit when available.
         checkReleaseBuilds = false
     }
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+        }
+    }
 }
 
 androidComponents {
@@ -131,7 +136,7 @@ androidComponents {
         variant.outputs.forEach { output ->
             output.outputFileName.set(
                 output.versionCode.map { code ->
-                    "aram-$stage-${variant.buildType}-$code-$buildDate.apk"
+                    "cashman-$stage-${variant.buildType}-$code-$buildDate.apk"
                 },
             )
         }
@@ -139,11 +144,11 @@ androidComponents {
         // --- API matrix (docs/API_CONTRACT.md) ---------------------------------
         // alpha* -> stage + mock; beta* -> stage + remote; prodDebug -> stage +
         // remote; prodRelease -> production + remote. Hosts live only in
-        // gradle.properties; debug builds may point ARAM_API_BASE_URL anywhere.
+        // gradle.properties; debug builds may point CASHMAN_API_BASE_URL anywhere.
         val isRelease = variant.buildType == "release"
         val environment = if (stage == "prod" && isRelease) "PRODUCTION" else "STAGE"
 
-        val requestedMode = providers.environmentVariable("ARAM_API_MODE").orNull
+        val requestedMode = providers.environmentVariable("CASHMAN_API_MODE").orNull
             ?: providers.gradleProperty("apiMode").orNull
         val mode = (requestedMode ?: if (stage == "alpha") "mock" else "remote")
             .uppercase()
@@ -158,7 +163,7 @@ androidComponents {
             }
         }
 
-        val hostOverride = providers.environmentVariable("ARAM_API_BASE_URL").orNull
+        val hostOverride = providers.environmentVariable("CASHMAN_API_BASE_URL").orNull
             ?.takeIf { variant.buildType == "debug" && it.isNotBlank() }
         val baseUrl = hostOverride ?: if (environment == "PRODUCTION") prodBaseUrl else stageBaseUrl
         val allowCleartext = hostOverride != null && baseUrl.startsWith("http://")
@@ -168,7 +173,7 @@ androidComponents {
                 "Release builds must use an HTTPS API host (got '$baseUrl')."
             }
             check(environment != "PRODUCTION" || baseUrl == prodBaseUrl) {
-                "prodRelease must use the production host from aram.api.prodBaseUrl."
+                "prodRelease must use the production host from cashman.api.prodBaseUrl."
             }
         }
 
@@ -197,7 +202,7 @@ androidComponents {
 if (releaseKeystore == null) {
     logger.warn(
         "Release signing is not configured. Release variants will be signed with the debug key. " +
-            "Set ARAM_KEYSTORE_PATH, ARAM_KEYSTORE_PASSWORD, ARAM_KEY_ALIAS, and ARAM_KEY_PASSWORD in .env or the environment.",
+            "Set CASHMAN_KEYSTORE_PATH, CASHMAN_KEYSTORE_PASSWORD, CASHMAN_KEY_ALIAS, and CASHMAN_KEY_PASSWORD in .env or the environment.",
     )
 }
 
@@ -239,6 +244,11 @@ dependencies {
     debugImplementation(libs.bundles.composeDebug)
 
     testImplementation(libs.bundles.unitTest)
+    testImplementation(project(":core:money"))
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.androidx.junit)
+    testImplementation(libs.robolectric)
 
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.bundles.androidTest)

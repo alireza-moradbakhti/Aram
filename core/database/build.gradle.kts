@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.aram.core.database"
+    namespace = "com.cashman.core.database"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2

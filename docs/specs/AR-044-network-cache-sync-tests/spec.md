@@ -1,6 +1,6 @@
 # AR-044 · Network, cache and sync test suite
 
-- Issue: https://github.com/alireza-moradbakhti/Aram/issues/47
+- Issue: https://github.com/alireza-moradbakhti/Cash-man/issues/47
 - Phase / Sprint: Phase 1 · Online transactions core / Sprint 3
 - Estimate: 3 pts · P0
 - Branch: `feat/AR-043-pull-sync-conflicts` (stacked on AR-043; AR-044 commits on top)
@@ -55,11 +55,11 @@ Non-goals
 
 `:core:database` unit tests (Robolectric, in-memory Room):
 
-- `AramDatabaseMigrationTest` — Room 2.8's `MigrationTestHelper` does not run
+- `CashmanDatabaseMigrationTest` — Room 2.8's `MigrationTestHelper` does not run
   under Robolectric (its `SupportSQLiteDriver` rejects the shadow database
   path), so the old database is rebuilt by executing every `createSql` from the
   exported `schemas/<db>/<version>.json`, then opened with the production
-  `AramDatabase.MIGRATIONS`, which also validates the result against the v3
+  `CashmanDatabase.MIGRATIONS`, which also validates the result against the v3
   schema and the Room identity hash.
 - `SyncOutboxDaoTest` — ordering, due filtering (parked/other users), batch
   limit, attempts/backoff, failed counts, `markSynced`, `discard`,

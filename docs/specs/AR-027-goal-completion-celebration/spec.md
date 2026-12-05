@@ -1,6 +1,6 @@
 # AR-027 · Goal completion celebration
 
-- Issue: https://github.com/alireza-moradbakhti/Aram/issues/28
+- Issue: https://github.com/alireza-moradbakhti/Cash-man/issues/28
 - Phase / Sprint: Phase 3 · Budgets & goals / Sprint 5
 - Estimate: 2 pts · P2
 - Branch: feat/AR-027-goal-completion-celebration (stacked on feat/AR-022-shared-progress-components)

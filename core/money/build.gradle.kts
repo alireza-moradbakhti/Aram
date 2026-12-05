@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace = "com.aram.core.money"
+    namespace = "com.cashman.core.money"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2

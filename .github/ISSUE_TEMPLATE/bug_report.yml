@@ -30,7 +30,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Aram version
+      label: Cash-man version
       description: From Settings → About, or the commit SHA for local builds.
       placeholder: 0.1.0 / commit
     validations:

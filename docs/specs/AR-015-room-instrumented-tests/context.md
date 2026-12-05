@@ -12,7 +12,7 @@
 - `core/database/.../dao/TransactionDao.kt` — queries under test:
   `observeRange`, `observeTotal`, `observeRecent`, `observeById`,
   `findById(s)`, `softDelete`, `softDeleteMissing`, `softDeleteAllInRange`.
-- `core/database/.../AramDatabase.kt` — schema v3, in-memory builder used by
+- `core/database/.../CashmanDatabase.kt` — schema v3, in-memory builder used by
   the tests.
 - `core/database/build.gradle.kts` — runner and `androidTestImplementation`
   entries.

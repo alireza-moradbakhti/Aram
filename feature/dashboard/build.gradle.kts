@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.aram.feature.dashboard"
+    namespace = "com.cashman.feature.dashboard"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2

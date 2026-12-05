@@ -51,7 +51,7 @@ jobs:
       - name: Upload alpha debug APK
         uses: actions/upload-artifact@v7
         with:
-          name: aram-alpha-debug-apk
+          name: cashman-alpha-debug-apk
           path: app/build/outputs/apk/alpha/debug/*.apk
           if-no-files-found: error
           retention-days: 14

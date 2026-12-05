@@ -1,6 +1,6 @@
 # AR-013 · Dashboard shell with safe-to-spend and month in/out
 
-- Issue: https://github.com/alireza-moradbakhti/Aram/issues/14
+- Issue: https://github.com/alireza-moradbakhti/Cash-man/issues/14
 - Phase / Sprint: Phase 2 · Dashboard & insight / Sprint 3
 - Estimate: 5 pts · P0
 - Branch: `feat/AR-013-dashboard-shell` (stacked on `feat/AR-012-safe-to-spend`)

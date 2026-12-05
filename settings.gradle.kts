@@ -26,7 +26,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Aram"
+rootProject.name = "Cash-man"
 include(":app")
 
 include(":core:model")

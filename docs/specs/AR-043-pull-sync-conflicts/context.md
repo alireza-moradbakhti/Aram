@@ -14,7 +14,7 @@
 - `core/data/repository/LedgerSyncRepositoryImpl.kt` — `runSync`, delta pull,
   `upsertPreservingLocal`, `CURSOR_PULL_CAP`.
 - `core/data/sync/LedgerSyncWorker.kt`, `core/data/sync/SyncScheduler.kt`.
-- `app/AramApplication.kt` — periodic + one-shot scheduling on start.
+- `app/CashmanApplication.kt` — periodic + one-shot scheduling on start.
 - `feature/settings/.../SettingsViewModel.kt`, `SettingsRoute.kt`,
   `SettingsScreen.kt` — live status + "Sync now".
 - `core/network/mock/MockApiStore.kt` — `syncPull(since)` filters by
@@ -60,6 +60,6 @@
     so signing in pulls the account's ledger without a restart. To make the
     scheduler fakeable for `MainViewModelTest`, it is now an interface with
     `WorkManagerSyncScheduler` as the WorkManager implementation.
-  - Re-verified on device: signing in as `demo@aram.app` immediately pulled 13
+  - Re-verified on device: signing in as `demo@cashman.app` immediately pulled 13
     entries and the settings header updated; a restored session at cold start
     still syncs only once.
