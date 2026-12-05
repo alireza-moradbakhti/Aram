@@ -7,6 +7,9 @@ data class SavingsGoal(
     val currencyCode: String,
     val deadlineEpochDay: Long?,
     val status: GoalStatus,
+    val accountId: String? = null,
+    val colorArgb: Int = 0,
+    val iconKey: String = "goal",
 )
 
 enum class GoalStatus {
