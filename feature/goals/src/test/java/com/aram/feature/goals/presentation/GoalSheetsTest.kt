@@ -64,6 +64,44 @@ class GoalSheetsTest {
     }
 
     @Test
+    fun `goal reached celebration offers keep or archive`() {
+        var kept = false
+        var archived = false
+        composeRule.setContent {
+            AramTheme(darkTheme = true) {
+                ContributeScreen(
+                    state = ContributeUiState(
+                        goalId = "goal-1",
+                        loading = false,
+                        goalName = "Laptop fund",
+                        currency = CurrencyCode.IRR,
+                        targetMinor = 40_000_000,
+                        totalSavedMinor = 40_000_000,
+                        saved = true,
+                        justCompleted = true,
+                    ),
+                    onAmountChange = {},
+                    onNoteChange = {},
+                    onAdd = {},
+                    onClose = {},
+                    onKeepIt = { kept = true },
+                    onArchive = { archived = true },
+                )
+            }
+        }
+
+        composeRule.onNodeWithText("Goal reached").assertExists()
+        composeRule.onNodeWithText("Laptop fund is fully funded.").assertExists()
+        composeRule.onNodeWithText("40,000,000").assertExists()
+
+        composeRule.onNodeWithText("Keep it").performClick()
+        composeRule.runOnIdle { assertTrue(kept) }
+
+        composeRule.onNodeWithText("Archive goal").performClick()
+        composeRule.runOnIdle { assertTrue(archived) }
+    }
+
+    @Test
     fun `contribute sheet reports a missing goal`() {
         composeRule.setContent {
             HostContribute(

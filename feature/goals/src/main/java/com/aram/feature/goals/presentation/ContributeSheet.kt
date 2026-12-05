@@ -1,5 +1,9 @@
 package com.aram.feature.goals.presentation
 
+import android.provider.Settings
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -14,10 +18,12 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -25,21 +31,30 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aram.core.designsystem.AramTextStyles
 import com.aram.core.designsystem.aramColors
+import com.aram.core.designsystem.component.AmountText
 import com.aram.core.designsystem.component.AmountTextField
+import com.aram.core.designsystem.component.AramGhostButton
 import com.aram.core.designsystem.component.AramIconButton
 import com.aram.core.designsystem.component.AramPrimaryButton
 import com.aram.core.designsystem.icon.AramIcons
 import com.aram.core.designsystem.state.SubmitState
 import com.aram.core.designsystem.text.formatMinor
+import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -53,8 +68,8 @@ fun ContributeRoute(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val colors = MaterialTheme.aramColors
 
-    LaunchedEffect(state.saved) {
-        if (state.saved) onAdded()
+    LaunchedEffect(state.saved, state.justCompleted, state.closed) {
+        if (state.closed || (state.saved && !state.justCompleted)) onAdded()
     }
 
     ModalBottomSheet(
@@ -79,6 +94,8 @@ fun ContributeRoute(
             onNoteChange = viewModel::onNoteChange,
             onAdd = viewModel::onAdd,
             onClose = onClose,
+            onKeepIt = viewModel::onKeepIt,
+            onArchive = viewModel::onArchive,
         )
     }
 }
@@ -91,6 +108,8 @@ fun ContributeScreen(
     onAdd: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    onKeepIt: () -> Unit = {},
+    onArchive: () -> Unit = {},
 ) {
     val colors = MaterialTheme.aramColors
 
@@ -125,6 +144,15 @@ fun ContributeScreen(
                 text = "This goal isn't available anymore.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.textDim,
+            )
+            return@Column
+        }
+
+        if (state.justCompleted) {
+            GoalReached(
+                state = state,
+                onKeepIt = onKeepIt,
+                onArchive = onArchive,
             )
             return@Column
         }
@@ -225,5 +253,98 @@ fun ContributeScreen(
             loading = state.submitState is SubmitState.Submitting,
             modifier = Modifier.fillMaxWidth(),
         )
+    }
+}
+
+@Composable
+private fun GoalReached(
+    state: ContributeUiState,
+    onKeepIt: () -> Unit,
+    onArchive: () -> Unit,
+) {
+    val colors = MaterialTheme.aramColors
+    val reducedMotion = rememberReducedMotion()
+    val reveal = remember { Animatable(if (reducedMotion) 1f else 0.6f) }
+    val alpha = remember { Animatable(if (reducedMotion) 1f else 0f) }
+
+    LaunchedEffect(reducedMotion) {
+        if (!reducedMotion) {
+            launch { reveal.animateTo(1f, tween(durationMillis = 420, easing = FastOutSlowInEasing)) }
+        }
+        alpha.animateTo(1f, tween(durationMillis = if (reducedMotion) 0 else 260))
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            modifier = Modifier
+                .size(72.dp)
+                .scale(reveal.value)
+                .alpha(alpha.value)
+                .clip(CircleShape)
+                .background(colors.successSoft)
+                .border(1.dp, colors.successBorder, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = AramIcons.check,
+                contentDescription = null,
+                tint = colors.primaryHi,
+                modifier = Modifier.size(34.dp),
+            )
+        }
+        Spacer(Modifier.height(14.dp))
+        Text(text = "Goal reached", style = MaterialTheme.typography.headlineSmall)
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = "${state.goalName} is fully funded.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.textDim,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(12.dp))
+        AmountText(
+            amountMinor = state.totalSavedMinor,
+            currencyCode = state.currency.isoCode,
+            fractionDigits = state.currency.fractionDigits,
+            style = AramTextStyles.heroAmountCompact,
+            showCurrency = true,
+        )
+        Spacer(Modifier.height(20.dp))
+        AramPrimaryButton(
+            text = "Keep it",
+            onClick = onKeepIt,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(8.dp))
+        AramGhostButton(
+            text = "Archive goal",
+            onClick = onArchive,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (state.archiveState is SubmitState.Failed) {
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = "Couldn't archive this goal. Try again.",
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.danger,
+            )
+        }
+    }
+}
+
+@Composable
+private fun rememberReducedMotion(): Boolean {
+    val context = LocalContext.current
+    return remember(context) {
+        Settings.Global.getFloat(
+            context.contentResolver,
+            Settings.Global.ANIMATOR_DURATION_SCALE,
+            1f,
+        ) == 0f
     }
 }
