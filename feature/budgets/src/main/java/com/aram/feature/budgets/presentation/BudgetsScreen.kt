@@ -62,8 +62,8 @@ internal fun rowProgressTag(id: String): String = "budget-progress-$id"
 
 @Composable
 fun BudgetsRoute(
-    onCreateBudget: () -> Unit = {},
-    onOpenBudget: (String) -> Unit = {},
+    onCreateBudget: (YearMonth) -> Unit = {},
+    onOpenBudget: (String, YearMonth) -> Unit = { _, _ -> },
     onOpenSettings: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: BudgetsViewModel = hiltViewModel(),
@@ -88,8 +88,8 @@ fun BudgetsScreen(
     onPreviousMonth: () -> Unit = {},
     onNextMonth: () -> Unit = {},
     onCurrentMonth: () -> Unit = {},
-    onCreateBudget: () -> Unit = {},
-    onOpenBudget: (String) -> Unit = {},
+    onCreateBudget: (YearMonth) -> Unit = {},
+    onOpenBudget: (String, YearMonth) -> Unit = { _, _ -> },
     onOpenSettings: () -> Unit = {},
 ) {
     Column(
@@ -120,9 +120,13 @@ fun BudgetsScreen(
             state.isEmpty -> EmptyBudgets(
                 month = state.month,
                 isCurrentMonth = state.isCurrentMonth,
-                onCreateBudget = onCreateBudget,
+                onCreateBudget = { onCreateBudget(state.month) },
             )
-            else -> BudgetsContent(state = state, onCreateBudget = onCreateBudget, onOpenBudget = onOpenBudget)
+            else -> BudgetsContent(
+                state = state,
+                onCreateBudget = { onCreateBudget(state.month) },
+                onOpenBudget = { id -> onOpenBudget(id, state.month) },
+            )
         }
     }
 }
