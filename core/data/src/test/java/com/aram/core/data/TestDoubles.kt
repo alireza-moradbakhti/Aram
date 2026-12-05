@@ -4,6 +4,7 @@ import com.aram.core.database.dao.AccountBalanceRow
 import com.aram.core.database.dao.AccountDao
 import com.aram.core.database.dao.BudgetDao
 import com.aram.core.database.dao.CategoryDao
+import com.aram.core.database.dao.GoalContributionTotal
 import com.aram.core.database.dao.LedgerWriteDao
 import com.aram.core.database.dao.RecurringRuleDao
 import com.aram.core.database.dao.SyncOutboxDao
@@ -375,10 +376,73 @@ class FakeSavingsGoalDao : SavingsGoalDao {
         contributions[contribution.id] = contribution
     }
 
-    override fun observeGoals(userId: String): Flow<List<SavingsGoalEntity>> =
-        MutableStateFlow(goals.values.filter { it.userId == userId })
+    override fun observeActiveGoals(userId: String): Flow<List<SavingsGoalEntity>> =
+        MutableStateFlow(liveGoals(userId).filter { it.status != "ARCHIVED" })
 
-    override fun observeContributedTotal(goalId: String): Flow<Long> = MutableStateFlow(0L)
+    override fun observeAllGoals(userId: String): Flow<List<SavingsGoalEntity>> =
+        MutableStateFlow(liveGoals(userId))
+
+    override fun observeGoal(userId: String, id: String): Flow<SavingsGoalEntity?> =
+        MutableStateFlow(goals[id]?.takeIf { it.userId == userId && it.deletedAt == null })
+
+    override suspend fun findGoal(userId: String, id: String): SavingsGoalEntity? =
+        goals[id]?.takeIf { it.userId == userId && it.deletedAt == null }
+
+    override suspend fun updateStatus(
+        userId: String,
+        id: String,
+        status: String,
+        updatedAt: Long,
+    ): Int {
+        val row = goals[id]?.takeIf { it.userId == userId && it.deletedAt == null } ?: return 0
+        goals[id] = row.copy(status = status, updatedAt = updatedAt)
+        return 1
+    }
+
+    override suspend fun archive(userId: String, id: String, updatedAt: Long): Int {
+        val row = goals[id]?.takeIf { it.userId == userId && it.deletedAt == null } ?: return 0
+        goals[id] = row.copy(status = "ARCHIVED", updatedAt = updatedAt)
+        return 1
+    }
+
+    override fun observeContributions(
+        userId: String,
+        goalId: String,
+    ): Flow<List<GoalContributionEntity>> = MutableStateFlow(
+        liveContributions(userId)
+            .filter { it.goalId == goalId }
+            .sortedWith(compareByDescending<GoalContributionEntity> { it.contributedAt }
+                .thenByDescending { it.createdAt }),
+    )
+
+    override fun observeContributedTotalForGoal(userId: String, goalId: String): Flow<Long> =
+        MutableStateFlow(totalFor(userId, goalId))
+
+    override suspend fun contributedTotal(userId: String, goalId: String): Long =
+        totalFor(userId, goalId)
+
+    override fun observeTotals(userId: String): Flow<List<GoalContributionTotal>> =
+        MutableStateFlow(
+            liveContributions(userId)
+                .groupBy { it.goalId }
+                .map { (goalId, rows) ->
+                    GoalContributionTotal(goalId = goalId, totalMinor = rows.sumOf { it.amountMinor })
+                },
+        )
+
+    override suspend fun findContribution(userId: String, id: String): GoalContributionEntity? =
+        contributions[id]?.takeIf { it.userId == userId }
+
+    override suspend fun softDeleteContribution(
+        userId: String,
+        id: String,
+        deletedAt: Long,
+    ): Int {
+        val row = contributions[id]
+            ?.takeIf { it.userId == userId && it.deletedAt == null } ?: return 0
+        contributions[id] = row.copy(deletedAt = deletedAt, updatedAt = deletedAt)
+        return 1
+    }
 
     override suspend fun deleteGoalsByUser(userId: String) {
         goals.values.removeAll { it.userId == userId }
@@ -387,6 +451,17 @@ class FakeSavingsGoalDao : SavingsGoalDao {
     override suspend fun deleteContributionsByUser(userId: String) {
         contributions.values.removeAll { it.userId == userId }
     }
+
+    private fun liveGoals(userId: String): List<SavingsGoalEntity> =
+        goals.values
+            .filter { it.userId == userId && it.deletedAt == null }
+            .sortedBy { it.createdAt }
+
+    private fun liveContributions(userId: String): List<GoalContributionEntity> =
+        contributions.values.filter { it.userId == userId && it.deletedAt == null }
+
+    private fun totalFor(userId: String, goalId: String): Long =
+        liveContributions(userId).filter { it.goalId == goalId }.sumOf { it.amountMinor }
 }
 
 class FakeRecurringRuleDao : RecurringRuleDao {
