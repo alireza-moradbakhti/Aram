@@ -1,8 +1,13 @@
 package com.aram.core.designsystem.text
 
+import com.aram.core.money.CurrencyCode
 import java.math.BigDecimal
 import java.text.NumberFormat
 import java.util.Locale
+
+/** Fraction digits for an ISO code, defaulting to 0 for unknown codes. */
+fun fractionDigitsOf(isoCode: String): Int =
+    runCatching { CurrencyCode.fromIsoCode(isoCode).fractionDigits }.getOrDefault(0)
 
 /** IRR has no fraction digits, so every amount renders as a grouped integer. */
 fun formatAmount(amount: Long): String =

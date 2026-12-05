@@ -40,7 +40,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aram.core.designsystem.AramTextStyles
 import com.aram.core.designsystem.aramColors
-import com.aram.core.designsystem.component.AramBar
+import com.aram.core.designsystem.component.AmountText
 import com.aram.core.designsystem.component.AramChip
 import com.aram.core.designsystem.component.AramChipTone
 import com.aram.core.designsystem.component.AramIconButton
@@ -48,6 +48,8 @@ import com.aram.core.designsystem.component.AramPrimaryButton
 import com.aram.core.designsystem.component.AramRing
 import com.aram.core.designsystem.component.AramSegmented
 import com.aram.core.designsystem.component.GlassCard
+import com.aram.core.designsystem.component.ProgressBar
+import com.aram.core.designsystem.component.SectionHeader
 import com.aram.core.designsystem.icon.AramIcons
 import com.aram.core.designsystem.text.formatMinor
 
@@ -144,23 +146,10 @@ private fun GoalsContent(
     )
 
     val visible = state.visibleGoals
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 24.dp, bottom = 12.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = if (state.filter == GoalsFilter.Active) "Active" else "Completed",
-            style = MaterialTheme.typography.titleMedium,
-        )
-        Text(
-            text = "${visible.size} ${if (visible.size == 1) "goal" else "goals"}",
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.aramColors.textFaint,
-        )
-    }
+    SectionHeader(
+        title = if (state.filter == GoalsFilter.Active) "Active" else "Completed",
+        subtitle = "${visible.size} ${if (visible.size == 1) "goal" else "goals"}",
+    )
 
     if (visible.isEmpty()) {
         FilterEmpty(filter = state.filter, onCreateGoal = onCreateGoal)
@@ -233,18 +222,14 @@ private fun SavingsHero(state: GoalsUiState) {
                 }
             }
         }
-        Row(
+        AmountText(
+            amountMinor = state.totalSavedMinor,
+            currencyCode = state.currencyCode,
+            fractionDigits = state.fractionDigits,
+            style = AramTextStyles.heroAmountCompact,
+            showCurrency = true,
             modifier = Modifier.padding(top = 12.dp),
-            verticalAlignment = Alignment.Bottom,
-        ) {
-            Text(text = saved, style = AramTextStyles.heroAmountCompact)
-            Text(
-                text = state.currencyCode,
-                style = MaterialTheme.typography.labelSmall,
-                color = colors.textFaint,
-                modifier = Modifier.padding(start = 6.dp, bottom = 4.dp),
-            )
-        }
+        )
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -267,7 +252,7 @@ private fun SavingsHero(state: GoalsUiState) {
                 color = colors.textDim,
             )
         }
-        AramBar(
+        ProgressBar(
             progress = state.totalFraction,
             height = 10,
             modifier = Modifier.padding(top = 10.dp),
@@ -334,7 +319,7 @@ private fun GoalCard(
                         .size(46.dp)
                         .clip(RoundedCornerShape(13.dp))
                         .background(colors.successSoft)
-                        .border(1.dp, Color(0x420E9F6E), RoundedCornerShape(13.dp)),
+                        .border(1.dp, colors.successBorder, RoundedCornerShape(13.dp)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -376,7 +361,7 @@ private fun GoalCard(
                         modifier = Modifier.padding(start = 8.dp),
                     )
                 }
-                AramBar(
+                ProgressBar(
                     progress = goal.fraction,
                     height = 6,
                     modifier = Modifier.padding(top = 6.dp),
